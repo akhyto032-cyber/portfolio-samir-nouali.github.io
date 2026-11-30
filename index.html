@@ -1,0 +1,1150 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#24263a">
+  <meta name="description" content="Portfolio de Samir Nouali, étudiant en L1 Informatique : Level Design, Environment Art et création d’assets 3D pour Aether Citadel et Roblox Studio.">
+  <title>Samir Nouali — Level Designer & Environment Artist</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --night: #24263a;
+      --night-soft: #2c2e44;
+      --panel: rgba(51, 53, 73, .86);
+      --line: rgba(255, 255, 255, .09);
+      --text: #f7f3ef;
+      --muted: #aaa9b5;
+      --gold: #f59e0b;
+      --rose: #fb7185;
+      --red: #dc2626;
+      --mint: #8de2bd;
+      --serif: Georgia, "Times New Roman", serif;
+      --sans: "Plus Jakarta Sans", "Avenir Next", Avenir, "Segoe UI", sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 92px; }
+    body {
+      margin: 0;
+      color: var(--text);
+      background:
+        radial-gradient(ellipse at 82% 7%, rgba(196, 93, 128, .24), transparent 34rem),
+        radial-gradient(ellipse at 3% 40%, rgba(245, 158, 11, .14), transparent 28rem),
+        radial-gradient(ellipse at 60% 65%, rgba(113, 104, 170, .16), transparent 42rem),
+        var(--night);
+      font: 400 15px/1.65 var(--sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button, input, select { font: inherit; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 4px;
+    }
+    ::selection { color: #18131b; background: var(--rose); }
+    .wrap { width: min(1120px, calc(100% - 48px)); margin-inline: auto; }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: #f8c46f;
+      font-size: 11px;
+      font-weight: 750;
+      letter-spacing: .19em;
+      text-transform: uppercase;
+    }
+    .eyebrow::before { width: 20px; height: 1px; content: ""; background: currentColor; }
+    .section { padding-block: 112px; }
+    .section-head { max-width: 650px; margin-bottom: 38px; }
+    .section-head h2, .about-copy h2 {
+      margin: 15px 0 12px;
+      font: 500 clamp(36px, 5vw, 58px)/1.08 var(--serif);
+      letter-spacing: -.035em;
+    }
+    .section-head p, .about-copy > p { max-width: 590px; margin: 0; color: var(--muted); }
+
+    .topbar {
+      position: sticky;
+      z-index: 20;
+      top: 0;
+      border-bottom: 1px solid rgba(255,255,255,.07);
+      background: rgba(36, 38, 58, .92);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+    .nav { min-height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 28px; }
+    .brand { display: inline-flex; align-items: center; font-size: 14px; font-weight: 800; letter-spacing: .08em; white-space: nowrap; }
+    .nav-links { display: flex; align-items: center; gap: 28px; color: #c4c1cc; font-size: 12px; }
+    .nav-links a:not(.button):hover { color: white; }
+    .button {
+      display: inline-flex;
+      min-height: 44px;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 0 17px;
+      border: 1px solid transparent;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 750;
+      transition: transform .2s ease, box-shadow .2s ease, background .2s ease;
+    }
+    .button:hover { transform: translateY(-2px); }
+    .button-primary {
+      color: #21160b;
+      background: linear-gradient(115deg, #f8be5e, var(--gold) 55%, #f9a35a);
+      box-shadow: 0 7px 24px rgba(245,158,11,.19);
+    }
+    .button-primary:hover { box-shadow: 0 10px 32px rgba(245,158,11,.31); }
+    .button-quiet {
+      color: #e6e2eb;
+      border-color: rgba(255,255,255,.13);
+      background: rgba(255,255,255,.04);
+    }
+    .button-quiet:hover { background: rgba(255,255,255,.09); }
+    .button-quiet.small { min-height: 38px; padding-inline: 13px; font-size: 11px; }
+    .icon { width: 16px; height: 16px; flex: 0 0 auto; }
+
+    .hero {
+      position: relative;
+      min-height: 670px;
+      display: grid;
+      align-items: center;
+      overflow: hidden;
+      isolation: isolate;
+      padding-block: 72px 80px;
+    }
+    .hero::before {
+      position: absolute;
+      z-index: -2;
+      inset: 0;
+      background:
+        linear-gradient(90deg, var(--night) 0%, rgba(34,32,49,.9) 27%, rgba(34,32,49,.42) 68%, rgba(34,32,49,.37) 100%),
+        linear-gradient(0deg, var(--night), transparent 30%, transparent 79%, var(--night));
+      content: "";
+    }
+    .hero-art {
+      position: absolute;
+      z-index: -3;
+      inset: 0 0 0 27%;
+      opacity: .94;
+      overflow: hidden;
+    }
+    .hero-art svg { width: 100%; height: 100%; object-fit: cover; }
+    .hero-content { max-width: 620px; padding-block: 25px; }
+    .hero-label { max-width: 100%; color: #f8c46f; line-height: 1.65; }
+    .hero h1 {
+      max-width: 700px;
+      margin: 22px 0 18px;
+      font: 500 clamp(43px, 6.1vw, 74px)/1.04 var(--serif);
+      letter-spacing: -.05em;
+    }
+    .hero h1 span {
+      display: block;
+      color: #ffc27d;
+      background: linear-gradient(95deg, #ffe2ae, #f3a761 58%, #fb8790);
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero-copy { max-width: 590px; margin: 0; color: #cbc6d0; font-size: 14px; line-height: 1.75; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 31px; }
+    .hero-note { display: flex; align-items: center; gap: 9px; margin-top: 34px; color: #a9a7b3; font-size: 11px; }
+    .hero-note strong { color: #f4d0b1; font-weight: 650; }
+    .hero-note .divider { width: 3px; height: 3px; border-radius: 50%; background: var(--rose); }
+    .scroll-cue {
+      position: absolute;
+      right: max(24px, calc((100% - 1120px)/2));
+      bottom: 37px;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      color: #a9a7b3;
+      font-size: 10px;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+    }
+    .scroll-cue::after { width: 35px; height: 1px; content: ""; background: #8c7781; }
+
+    .marquee {
+      border-block: 1px solid rgba(255,255,255,.07);
+      background: rgba(255,255,255,.018);
+      overflow: hidden;
+    }
+    .marquee-inner {
+      display: flex;
+      width: max-content;
+      gap: 34px;
+      padding: 17px 0;
+      color: #c7c2ce;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .17em;
+      text-transform: uppercase;
+    }
+    .marquee-inner span { display: inline-flex; align-items: center; gap: 34px; }
+    .marquee-inner b { color: var(--rose); font-size: 14px; }
+
+    .aether-section { padding-top: 86px; }
+    .aether-heading { max-width: 820px; }
+    .aether-heading strong { color: #f2dfcf; font-weight: 700; }
+    .aether-features { margin: 0 0 42px; }
+    .aether-demo-heading { display: flex; align-items: end; justify-content: space-between; gap: 20px; margin-bottom: 17px; }
+    .aether-demo-heading h3 { margin: 9px 0 0; font: 500 29px/1.15 var(--serif); }
+    .aether-demo-note, .aether-controls-note { color: #aaa8b5; font-size: 11px; }
+    .aether-frame-wrap { height: clamp(650px, 70vw, 820px); overflow: hidden; border: 1px solid rgba(255,255,255,.13); border-radius: 20px; background: #090b10; box-shadow: 0 25px 80px rgba(0,0,0,.24), 0 0 48px rgba(0,229,255,.055); }
+    .aether-frame { display: block; width: 100%; height: 100%; border: 0; background: #090b10; }
+    .aether-controls-note { margin: 12px 0 0; }
+    .aether-process { margin-top: 48px; }
+    .aether-process-heading { max-width: 720px; margin-bottom: 20px; }
+    .aether-process-heading h3 { margin: 12px 0 8px; font: 500 clamp(30px, 4vw, 42px)/1.15 var(--serif); }
+    .aether-process-heading p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.8; }
+    .documentation-intro p + p { margin-top: 12px; }
+    .aether-steps { margin: 0; padding: 0; border-top: 1px solid rgba(255,255,255,.1); list-style: none; }
+    .aether-step { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 18px; padding: 23px 0; border-bottom: 1px solid rgba(255,255,255,.1); }
+    .aether-step-number { color: #f4b65e; font: 500 21px/1.3 var(--serif); }
+    .aether-step h4 { margin: 0 0 7px; color: #f4eee8; font: 600 15px/1.4 var(--sans); }
+    .aether-step p { max-width: 820px; margin: 0; color: #bdb9c6; font-size: 12px; line-height: 1.85; }
+    .aether-step strong { color: #f2dfcf; font-weight: 650; }
+    .showreel { padding-top: 100px; }
+    .showreel .section-head { display: flex; max-width: none; align-items: end; justify-content: space-between; gap: 25px; }
+    .showreel .section-head > div { max-width: 650px; }
+    .hub-carousel { position: relative; width: 100%; aspect-ratio: 16 / 9; margin: 0 auto; overflow: hidden; border: 1px solid rgba(255,255,255,.12); border-radius: 22px; background: #202233; box-shadow: 0 25px 80px rgba(0,0,0,.22); isolation: isolate; touch-action: pan-y; }
+    .hub-carousel-slide { position: absolute; inset: 0; opacity: 0; pointer-events: none; transition: opacity .35s ease; }
+    .hub-carousel-slide.is-active { opacity: 1; pointer-events: auto; }
+    .hub-carousel-video { display: block; width: 100%; height: 100%; object-fit: cover; }
+    .hub-carousel-arrow, .hub-carousel-play { position: absolute; z-index: 2; display: grid; place-items: center; border: 1px solid rgba(255,255,255,.2); color: #f4eee8; background: rgba(15,17,26,.72); backdrop-filter: blur(12px); cursor: pointer; font-family: var(--sans); transition: border-color .2s ease, background .2s ease, color .2s ease; }
+    .hub-carousel-arrow { top: 50%; width: 42px; height: 42px; border-radius: 50%; font-size: 25px; line-height: 1; transform: translateY(-50%); }
+    .hub-carousel-arrow--previous { left: 16px; }
+    .hub-carousel-arrow--next { right: 16px; }
+    .hub-carousel-arrow:hover, .hub-carousel-play:hover { border-color: #f4b65e; color: #f4c27e; background: rgba(15,17,26,.92); }
+    .hub-carousel-arrow:focus-visible, .hub-carousel-play:focus-visible, .hub-carousel-dot:focus-visible { outline: 2px solid #f4b65e; outline-offset: 3px; }
+    .hub-carousel-play { right: 15px; bottom: 15px; min-height: 34px; padding: 0 12px; border-radius: 999px; font-size: 10px; font-weight: 650; }
+    .hub-carousel-meta { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 13px; }
+    .hub-carousel-dots { display: flex; align-items: center; gap: 8px; }
+    .hub-carousel-dot { width: 7px; height: 7px; padding: 0; border: 0; border-radius: 99px; background: rgba(255,255,255,.3); cursor: pointer; transition: width .25s ease, background .25s ease; }
+    .hub-carousel-dot[aria-current="true"] { width: 19px; background: #f4b65e; }
+    .hub-carousel-counter { color: #c4bfcb; font-size: 10px; font-variant-numeric: tabular-nums; letter-spacing: .08em; }
+    .hub-description-next { display: inline-flex; align-items: center; gap: 9px; min-height: 40px; padding: 0 15px; border: 1px solid rgba(255,255,255,.2); border-radius: 999px; color: #f4eee8; background: rgba(15,17,26,.72); font: 600 10px/1 var(--sans); cursor: pointer; transition: border-color .2s ease, background .2s ease, color .2s ease; }
+    .hub-description-next:hover { border-color: #f4b65e; color: #f4c27e; background: rgba(15,17,26,.92); }
+    .hub-description-next:focus-visible { outline: 2px solid #f4b65e; outline-offset: 3px; }
+    .hub-analysis { margin-top: 28px; }
+    .hub-analysis h3 { margin: 0 0 9px; font: 500 clamp(25px, 3vw, 34px)/1.2 var(--serif); }
+    .hub-intro { max-width: 850px; margin: 0; color: #c4bfcb; font-size: 13px; line-height: 1.8; }
+    .hub-points { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 24px; }
+    .hub-point { padding: 20px; border: 1px solid rgba(255,255,255,.1); border-radius: 15px; background: linear-gradient(145deg, rgba(53,49,69,.65), rgba(39,40,59,.55)); }
+    .hub-point-number { display: block; margin-bottom: 10px; color: #f4b65e; font: 500 18px/1 var(--serif); }
+    .hub-point h4 { margin: 0 0 9px; color: #f4eee8; font-size: 13px; line-height: 1.5; }
+    .hub-point h4 span { display: block; color: #f4c27e; font-size: 10px; font-weight: 600; }
+    .hub-point p { margin: 0; color: #bdb9c6; font-size: 11px; line-height: 1.8; }
+
+    .about-grid { display: grid; grid-template-columns: .82fr 1.18fr; gap: 70px; align-items: start; }
+    .profile-card {
+      position: sticky;
+      top: 108px;
+      min-height: 360px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      padding: 30px;
+      border: 1px solid rgba(255,255,255,.11);
+      border-radius: 20px;
+      background:
+        radial-gradient(circle at 88% 6%, rgba(251,113,133,.23), transparent 42%),
+        linear-gradient(145deg, rgba(51,49,68,.96), rgba(34,35,53,.94));
+    }
+    .profile-card::after {
+      position: absolute;
+      right: -55px;
+      bottom: 50px;
+      width: 190px;
+      height: 190px;
+      border: 1px solid rgba(255,194,125,.16);
+      border-radius: 50%;
+      box-shadow: 0 0 0 20px rgba(255,194,125,.025), 0 0 0 42px rgba(255,194,125,.02);
+      content: "";
+      pointer-events: none;
+    }
+    .profile-card { position: sticky; }
+    .profile-topline { color: #f2bf75; font-size: 10px; font-weight: 750; letter-spacing: .16em; text-transform: uppercase; }
+    .profile-name { margin: 40px 0 8px; font: 500 43px/1 var(--serif); letter-spacing: -.04em; }
+    .profile-role { max-width: 255px; margin: 0; color: #c0bac8; font-size: 12px; }
+    .profile-bottom { display: flex; align-items: center; gap: 11px; margin-top: 42px; color: #d7d0dd; font-size: 11px; }
+    .profile-seal { display: grid; width: 35px; height: 35px; place-items: center; border: 1px solid rgba(251,113,133,.35); border-radius: 50%; color: #ffb8bb; }
+    .about-copy h2 { font-size: clamp(36px, 4vw, 49px); }
+    .skills { display: grid; gap: 0; margin-top: 31px; }
+    .skill {
+      display: grid;
+      grid-template-columns: 42px 1fr;
+      gap: 14px;
+      padding: 19px 0;
+      border-top: 1px solid rgba(255,255,255,.09);
+    }
+    .skill-num { color: #f4b65e; font: 500 16px/1.4 var(--serif); }
+    .skill h3 { margin: 0 0 5px; font-size: 13px; font-weight: 700; }
+    .skill p { margin: 0; color: #aaa8b5; font-size: 11px; line-height: 1.75; }
+
+    .world-section { background: linear-gradient(180deg, transparent, rgba(45,34,52,.24) 45%, transparent); }
+    .world-section-head { display: flex; max-width: none; align-items: end; justify-content: space-between; gap: 28px; }
+    .world-section-head .section-head-copy { max-width: 650px; }
+    .world-mode-switch { display: flex; flex: 0 0 auto; flex-direction: column; align-items: flex-end; gap: 7px; padding-bottom: 5px; }
+    .world-mode-label { color: #aaa8b5; font-size: 9px; font-weight: 750; letter-spacing: .14em; text-transform: uppercase; }
+    .world-mode-options { display: inline-flex; gap: 3px; padding: 4px; border: 1px solid rgba(255,255,255,.12); border-radius: 999px; background: rgba(32,34,49,.78); }
+    .world-mode-button { min-height: 34px; padding: 0 12px; border: 0; border-radius: 999px; color: #bdb9c6; background: transparent; cursor: pointer; font-size: 10px; font-weight: 700; transition: color .2s ease, background .2s ease, box-shadow .2s ease; }
+    .world-mode-button[aria-pressed="true"] { color: #21160b; background: linear-gradient(115deg, #f8be5e, var(--gold)); box-shadow: 0 3px 12px rgba(245,158,11,.17); }
+    .world-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 15px; }
+    .world-card {
+      position: relative;
+      min-width: 0;
+      min-height: 238px;
+      display: flex;
+      flex-direction: column;
+      justify-content: end;
+      overflow: hidden;
+      grid-column: span 4;
+      padding: 21px;
+      border: 1px solid rgba(255,255,255,.13);
+      border-radius: 17px;
+      background: var(--fallback-color, #292b40);
+      isolation: isolate;
+      transition: border-color .25s ease, box-shadow .25s ease;
+    }
+    .world-card:hover { border-color: var(--accent, rgba(251,113,133,.7)); box-shadow: 0 0 0 1px var(--accent, rgba(251,113,133,.35)), 0 12px 38px var(--glow, rgba(251,113,133,.12)); }
+    .world-card.wide { grid-column: span 6; min-height: 278px; }
+    .world-card[data-tone="sakura"] { --accent: rgba(251,113,133,.78); --glow: rgba(251,113,133,.15); --fallback-color: #3a2938; }
+    .world-card[data-tone="cyan"] { --accent: rgba(77,213,229,.8); --glow: rgba(77,213,229,.14); --fallback-color: #26363e; }
+    .world-card[data-tone="amber"] { --accent: rgba(245,177,76,.82); --glow: rgba(245,177,76,.14); --fallback-color: #40332b; }
+    .world-card[data-tone="violet"] { --accent: rgba(185,139,255,.82); --glow: rgba(185,139,255,.15); --fallback-color: #352b43; }
+    .world-card[data-tone="emerald"] { --accent: rgba(115,219,171,.82); --glow: rgba(115,219,171,.14); --fallback-color: #293a37; }
+    .world-image, .world-placeholder { position: absolute; z-index: -2; inset: 0; width: 100%; height: 100%; }
+    .world-image { object-fit: cover; object-position: center; transition: transform .65s cubic-bezier(.2,.7,.2,1), filter .3s ease; }
+    .world-card:hover .world-image { transform: scale(1.04); }
+    .world-card::after { position: absolute; z-index: -1; inset: 0; background: linear-gradient(to top, rgba(15,17,26,.96) 28%, transparent 100%); content: ""; pointer-events: none; }
+    .world-placeholder { display: none; align-items: center; justify-content: center; flex-direction: column; gap: 8px; padding: 18px; color: rgba(241,245,249,.7); background-color: var(--fallback-color, #292b40); background-image: linear-gradient(rgba(255,255,255,.045) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.045) 1px, transparent 1px); background-size: 28px 28px; text-align: center; }
+    .world-placeholder::after { position: absolute; top: 14px; right: 14px; padding: 5px 8px; border: 1px solid rgba(255,255,255,.18); border-radius: 5px; color: rgba(241,245,249,.72); background: rgba(15,17,26,.64); content: "VISUEL À AJOUTER"; font-size: 8px; font-weight: 700; letter-spacing: .1em; }
+    .world-card.image-missing .world-image { display: none; }
+    .world-card.image-missing .world-placeholder { display: flex; }
+    .world-badge { position: relative; z-index: 1; align-self: flex-start; margin: 0 auto auto 0; padding: 6px 10px; border: 1px solid rgba(255,255,255,.2); border-radius: 999px; color: #f6f1f5; background: rgba(15,17,26,.55); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); font-size: 9px; font-weight: 700; letter-spacing: .045em; }
+    .world-tech-overlay { position: absolute; z-index: 0; inset: 0; opacity: 0; pointer-events: none; background-image: linear-gradient(rgba(111,225,238,.055) 1px, transparent 1px), linear-gradient(90deg, rgba(111,225,238,.055) 1px, transparent 1px); background-size: 24px 24px; transition: opacity .25s ease; }
+    .world-tech-overlay span { position: absolute; top: 15px; right: 15px; padding: 5px 8px; border: 1px solid rgba(111,225,238,.35); border-radius: 5px; color: #8be4ed; background: rgba(15,17,26,.74); font: 700 8px/1.2 var(--sans); letter-spacing: .12em; }
+    .world-card h3, .world-card p, .world-card .egg-tags { position: relative; z-index: 1; }
+    .world-card h3 { margin: 0 0 6px; font: 500 23px/1.15 var(--serif); }
+    .world-card:not(.wide) h3 { min-height: 1.15em; margin-bottom: 7px; overflow: hidden; font-size: clamp(16px, 1.7vw, 20px); letter-spacing: -.025em; white-space: nowrap; }
+    .world-card p { max-width: 360px; margin: 0; color: #c1bdc8; font-size: 11px; line-height: 1.7; }
+    .egg-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .egg-tags span { padding: 4px 8px; border: 1px solid rgba(255,255,255,.14); border-radius: 999px; color: #e1dce7; background: rgba(15,17,26,.34); font-size: 9px; }
+    .world-grid[data-view-mode="blockout"] .world-card[data-environment] .world-image { filter: grayscale(1) saturate(.35) contrast(1.12) brightness(.68); }
+    .world-grid[data-view-mode="blockout"] .world-card[data-environment]::after { background-image: linear-gradient(to top, rgba(15,17,26,.96) 28%, transparent 100%), linear-gradient(rgba(111,225,238,.12) 1px, transparent 1px), linear-gradient(90deg, rgba(111,225,238,.12) 1px, transparent 1px); background-size: auto, 24px 24px, 24px 24px; }
+    .world-grid[data-view-mode="blockout"] .world-card[data-environment] .world-tech-overlay { opacity: 1; }
+    .world-grid[data-view-mode="blockout"] .world-card[data-environment].image-missing .world-placeholder::after { top: 47px; }
+
+    .project-values { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 35px; }
+    .project-value { padding: 20px; border: 1px solid rgba(255,255,255,.1); border-radius: 15px; background: linear-gradient(145deg, rgba(53,49,69,.65), rgba(39,40,59,.55)); }
+    .project-value h3 { margin: 0 0 7px; color: #f4c27e; font-size: 12px; }
+    .project-value p { margin: 0; color: #bdb9c6; font-size: 11px; line-height: 1.75; }
+
+    .closing {
+      position: relative;
+      overflow: hidden;
+      padding-block: 85px;
+      border-block: 1px solid rgba(255,255,255,.08);
+      background: radial-gradient(ellipse at 50% 130%, rgba(245,158,11,.19), transparent 65%), rgba(255,255,255,.015);
+      text-align: center;
+    }
+    .closing h2 { margin: 15px 0 13px; font: 500 clamp(34px, 5vw, 54px)/1.1 var(--serif); }
+    .closing p { max-width: 780px; margin: 0 auto 24px; color: var(--muted); font-size: 13px; }
+    .closing-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+    .footer { padding-block: 28px; }
+    .footer-inner { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+    .footer-name { font-size: 12px; font-weight: 750; }
+    .footer-meta { color: #9997a4; font-size: 10px; }
+    .footer-links { display: flex; align-items: center; gap: 17px; }
+    .footer-links a { color: #c4c1cc; font-size: 11px; transition: color .2s ease; }
+    .footer-links a:hover { color: #fff; }
+
+    [data-reveal] { opacity: 0; transform: translateY(18px); transition: opacity .7s ease, transform .7s cubic-bezier(.2,.7,.2,1); }
+    [data-reveal].is-visible { opacity: 1; transform: none; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+      [data-reveal] { opacity: 1; transform: none; }
+    }
+    @media (max-width: 820px) {
+      .nav-links { gap: 14px; font-size: 11px; }
+      .nav { gap: 16px; }
+      .hero { min-height: 630px; }
+      .hero-art { inset-inline-start: 10%; opacity: .68; }
+      .hero::before { background: linear-gradient(90deg, var(--night) 0%, rgba(34,32,49,.88) 45%, rgba(34,32,49,.35)), linear-gradient(0deg,var(--night),transparent 30%,transparent 80%,var(--night)); }
+      .aether-frame-wrap { height: 740px; }
+      .about-grid { grid-template-columns: 1fr; gap: 38px; }
+      .profile-card { position: relative; top: auto; min-height: 290px; }
+      .world-section-head { align-items: flex-start; flex-direction: column; gap: 18px; }
+      .world-mode-switch { align-items: flex-start; }
+      .project-values { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 700px) {
+      .world-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .world-card, .world-card.wide { grid-column: span 1; min-height: 246px; }
+      .world-card.wide { min-height: 258px; }
+      .world-card:not(.wide) h3 { font-size: clamp(16px, 2.8vw, 19px); }
+    }
+    @media (max-width: 560px) {
+      .wrap { width: min(100% - 34px, 1120px); }
+      .nav { min-height: 68px; gap: 10px; }
+      .brand { font-size: 12px; }
+      .nav { align-items: flex-start; flex-direction: column; gap: 10px; padding-block: 12px; }
+      .nav-links { display: flex; width: 100%; flex-wrap: wrap; gap: 7px 14px; font-size: 10px; }
+      .hero { min-height: 620px; padding-block: 65px; }
+      .hero-art { inset: 12% -40% 3% 2%; opacity: .49; }
+      .hero h1 { font-size: clamp(42px, 11vw, 54px); }
+      .hero-copy { max-width: 390px; font-size: 13px; }
+      .hero-actions .button { min-height: 43px; padding-inline: 14px; }
+      .hero-note { flex-wrap: wrap; max-width: 300px; }
+      .scroll-cue { display: none; }
+      .section { padding-block: 78px; }
+      .showreel { padding-top: 70px; }
+      .showreel .section-head { display: block; }
+      .hub-description-next { margin-top: 16px; }
+      .aether-section { padding-top: 68px; }
+      .aether-demo-heading { align-items: flex-start; flex-direction: column; gap: 8px; }
+      .aether-demo-heading h3 { font-size: 25px; }
+      .aether-frame-wrap { height: 720px; min-height: 720px; border-radius: 15px; }
+      .aether-process { margin-top: 36px; }
+      .aether-step { grid-template-columns: 32px minmax(0, 1fr); gap: 11px; padding: 19px 0; }
+      .aether-step h4 { font-size: 14px; }
+      .hub-carousel { border-radius: 15px; }
+      .hub-carousel-arrow { width: 36px; height: 36px; }
+      .hub-carousel-arrow--previous { left: 9px; }
+      .hub-carousel-arrow--next { right: 9px; }
+      .hub-carousel-play { right: 9px; bottom: 9px; min-height: 30px; padding-inline: 10px; }
+      .hub-points { grid-template-columns: 1fr; gap: 10px; }
+      .hub-point { padding: 17px; }
+      .about-grid { gap: 30px; }
+      .profile-card { min-height: 270px; padding: 23px; }
+      .profile-name { margin-top: 33px; font-size: 37px; }
+      .skill { grid-template-columns: 32px 1fr; gap: 10px; }
+      .project-value { padding: 17px; }
+      .world-grid { grid-template-columns: 1fr; gap: 11px; }
+      .world-card, .world-card.wide { grid-column: span 1; min-height: 220px; padding: 19px; }
+      .footer-inner { align-items: flex-start; flex-direction: column; }
+      .footer-links { width: 100%; }
+      .footer-links { flex-wrap: wrap; gap: 13px; }
+      .closing { padding-block: 70px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <nav class="nav wrap" aria-label="Navigation principale">
+      <a class="brand" href="#accueil" aria-label="Samir Nouali, accueil">
+        <span>SAMIR NOUALI</span>
+      </a>
+      <div class="nav-links">
+        <a href="#aether">Aether Citadel</a>
+        <a href="#projet-roblox">Projet Roblox</a>
+        <a href="#parcours">Mon parcours</a>
+        <a href="#contact">Contact</a>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" id="accueil">
+      <div class="hero-art" aria-hidden="true">
+        <svg viewBox="0 0 1300 760" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#282033"/><stop offset=".48" stop-color="#b35c65"/><stop offset=".76" stop-color="#f0a36b"/><stop offset="1" stop-color="#482b3d"/></linearGradient>
+            <radialGradient id="sun"><stop stop-color="#fff0bd"/><stop offset=".45" stop-color="#ffc473"/><stop offset="1" stop-color="#ff9c6d" stop-opacity="0"/></radialGradient>
+            <linearGradient id="water" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#b86d6d" stop-opacity=".85"/><stop offset="1" stop-color="#252538"/></linearGradient>
+            <filter id="glow"><feGaussianBlur stdDeviation="13"/></filter>
+          </defs>
+          <rect width="1300" height="760" fill="url(#sky)"/>
+          <circle cx="850" cy="285" r="205" fill="url(#sun)" filter="url(#glow)" opacity=".72"/>
+          <circle cx="850" cy="285" r="91" fill="#ffd89a"/>
+          <path d="M0 470 Q170 392 340 471 T680 450 T1000 442 T1300 469 V760 H0Z" fill="#302b3e" opacity=".66"/>
+          <path d="M0 515 Q180 460 350 517 T700 493 T1000 507 T1300 480 V760 H0Z" fill="url(#water)" opacity=".68"/>
+          <path d="M0 593 Q160 556 350 594 T710 572 T1020 596 T1300 570" fill="none" stroke="#f8bc88" stroke-opacity=".35" stroke-width="3"/>
+          <path d="M650 760 Q840 585 1030 545 Q1140 522 1300 560 L1300 760Z" fill="#1e202d"/>
+          <path d="M670 760 Q830 608 1020 565 Q1150 538 1300 579" fill="none" stroke="#c37a73" stroke-width="12" opacity=".88"/>
+          <path d="M710 717 Q872 591 1028 573 M762 670 Q924 583 1050 567 M821 625 Q968 574 1084 570 M885 591 Q1007 563 1121 571" fill="none" stroke="#e3a17e" stroke-width="5" opacity=".65"/>
+          <g fill="#4a2939" opacity=".94">
+            <path d="M100 640 V340 H134 V640Z M46 354 H190 V380 H46Z M61 326 Q117 290 174 326 L191 348 H45Z"/>
+            <path d="M120 328 Q117 260 40 270 Q71 245 110 253 Q94 225 53 219 Q112 215 145 259 Q172 243 203 249 Q167 265 157 329Z"/>
+            <path d="M1080 640 V355 H1110 V640Z M1035 368 H1154 V393 H1035Z M1046 340 Q1094 306 1142 340 L1156 360 H1033Z"/>
+            <path d="M1095 342 Q1092 282 1028 287 Q1055 263 1089 269 Q1076 241 1042 233 Q1090 232 1120 271 Q1145 254 1172 259 Q1140 278 1132 342Z"/>
+          </g>
+          <g fill="#fb8791" opacity=".88">
+            <circle cx="62" cy="220" r="24"/><circle cx="94" cy="198" r="31"/><circle cx="138" cy="217" r="36"/><circle cx="171" cy="235" r="24"/>
+            <circle cx="1030" cy="231" r="23"/><circle cx="1067" cy="211" r="31"/><circle cx="1110" cy="224" r="36"/><circle cx="1150" cy="247" r="24"/>
+          </g>
+          <g fill="#ffd5b3" opacity=".76">
+            <circle cx="78" cy="211" r="6"/><circle cx="123" cy="193" r="5"/><circle cx="156" cy="227" r="5"/>
+            <circle cx="1052" cy="223" r="5"/><circle cx="1095" cy="207" r="6"/><circle cx="1132" cy="240" r="5"/>
+          </g>
+          <g stroke="#df765f" stroke-width="9" fill="none" opacity=".9">
+            <path d="M287 463 V334 M438 463 V334 M268 335 H457 M278 316 Q364 281 447 316 L458 334 H266Z"/>
+            <path d="M489 508 V403 M610 508 V403 M474 402 H626 M483 385 Q550 354 619 385 L627 402 H475Z"/>
+          </g>
+          <g fill="#ffd38d" opacity=".9"><circle cx="296" cy="392" r="7"/><circle cx="430" cy="392" r="7"/><circle cx="498" cy="444" r="6"/><circle cx="602" cy="444" r="6"/></g>
+          <g fill="#ffd9bc" opacity=".72"><circle cx="710" cy="400" r="3"/><circle cx="753" cy="344" r="2"/><circle cx="929" cy="422" r="3"/><circle cx="978" cy="369" r="2"/><circle cx="366" cy="265" r="3"/><circle cx="662" cy="295" r="2"/></g>
+        </svg>
+      </div>
+      <div class="wrap">
+        <div class="hero-content" id="univers">
+          <p class="eyebrow hero-label">Portfolio · Level Design / Environment Art / Assets 3D</p>
+          <h1>Je conçois des niveaux 3D jouables, du blockout <span>à l’éclairage.</span></h1>
+          <p class="hero-copy">Étudiant en L1 Informatique, je crée des espaces pensés pour le gameplay, des ambiances lumineuses lisibles et des kits d’assets modulaires sur navigateur et Roblox Studio.</p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="#aether">Tester Aether Citadel <span aria-hidden="true">↓</span></a>
+            <a class="button button-quiet" href="#projet-roblox">Découvrir le jeu Roblox <span aria-hidden="true">↓</span></a>
+          </div>
+          <div class="hero-note"><strong>Projet personnel</strong><span>Aether Citadel</span><span class="divider"></span><strong>Projet collaboratif</strong><span>Roblox Studio</span></div>
+        </div>
+      </div>
+      <a class="scroll-cue" href="#aether">Voir les projets</a>
+    </section>
+
+    <div class="marquee" aria-label="Compétences">
+      <div class="marquee-inner" aria-hidden="true">
+        <span>Level Design <b>✳</b> Environment Art <b>✳</b> Assets 3D <b>✳</b> Lighting <b>✳</b> Roblox Studio <b>✳</b> Prototypage jouable <b>✳</b></span>
+        <span>Level Design <b>✳</b> Environment Art <b>✳</b> Assets 3D <b>✳</b> Lighting <b>✳</b> Roblox Studio <b>✳</b> Prototypage jouable <b>✳</b></span>
+      </div>
+    </div>
+
+    <section class="section aether-section" id="aether" data-reveal>
+      <div class="wrap">
+        <div class="section-head aether-heading">
+          <span class="eyebrow">Projet personnel · Level Design & 3D</span>
+          <h2>Aether Citadel</h2>
+          <p>J’ai créé Aether Citadel, un niveau 3D jouable dans le navigateur. Il réunit Level Design, Environment Art et création d’assets dans une même expérience.</p>
+        </div>
+        <div class="project-values aether-features">
+          <article class="project-value">
+            <h3>Un objectif clair</h3>
+            <p>Activer trois relais pour ouvrir la grande porte. L’objectif est visible dès le départ.</p>
+          </article>
+          <article class="project-value">
+            <h3>Deux façons d’avancer</h3>
+            <p>Passer par l’allée centrale et se mettre à couvert, ou contourner la tourelle par les passerelles en hauteur.</p>
+          </article>
+          <article class="project-value">
+            <h3>Le processus à découvert</h3>
+            <p>Comparer le niveau au Blockout, afficher le maillage ou examiner les pièces du décor dans le Studio.</p>
+          </article>
+        </div>
+        <div class="aether-demo-heading">
+          <div>
+            <span class="eyebrow">Démo interactive</span>
+            <h3>Démo jouable</h3>
+          </div>
+          <span class="aether-demo-note">Jouable directement sur cette page</span>
+        </div>
+        <div class="aether-frame-wrap">
+          <iframe
+            class="aether-frame"
+            src="projects/aether-citadel.html"
+            title="Démo jouable du projet personnel Aether Citadel de Samir Nouali"
+            loading="lazy"
+            sandbox="allow-scripts"
+            allow="fullscreen"
+            referrerpolicy="no-referrer">
+          </iframe>
+        </div>
+        <p class="aether-controls-note">La démo inclut les commandes de déplacement, les relais à activer et des vues de présentation du Blockout et des assets.</p>
+        <div class="aether-process">
+          <div class="aether-process-heading">
+            <span class="eyebrow">De l’idée au niveau jouable</span>
+            <h3>Les étapes de création</h3>
+            <p>J’ai d’abord testé le parcours, puis créé les assets, réglé l’éclairage et intégré les objectifs.</p>
+          </div>
+          <ol class="aether-steps">
+            <li class="aether-step">
+              <span class="aether-step-number">01</span>
+              <div>
+                <h4>Fixer les tailles et les règles</h4>
+                <p>J’ai fixé l’échelle : personnage à <strong>1,80 m</strong>, murets à <strong>1,10 m</strong>, murs à <strong>2,20 m</strong> et sauts à <strong>3,20 m</strong>.</p>
+              </div>
+            </li>
+            <li class="aether-step">
+              <span class="aether-step-number">02</span>
+              <div>
+                <h4>Construire un brouillon jouable avec le Blockout</h4>
+                <p>J’ai testé deux itinéraires en Blockout et aligné l’arche sur l’objectif avant de créer le décor.</p>
+              </div>
+            </li>
+            <li class="aether-step">
+              <span class="aether-step-number">03</span>
+              <div>
+                <h4>Créer un kit de décor modulaire</h4>
+                <p>J’ai créé des murs, piliers, escaliers et passerelles modulaires, alignés sur une grille commune.</p>
+              </div>
+            </li>
+            <li class="aether-step">
+              <span class="aether-step-number">04</span>
+              <div>
+                <h4>Habiller la scène et régler la lumière</h4>
+                <p>Le contraste sol/murs clarifie le parcours ; le bleu indique les objectifs, le rouge et l’orange le danger.</p>
+              </div>
+            </li>
+            <li class="aether-step">
+              <span class="aether-step-number">05</span>
+              <div>
+                <h4>Intégrer le gameplay et les outils de revue</h4>
+                <p>J’ai intégré la tourelle, les trois relais et la porte finale. Les vues Blockout, maillage et Studio facilitent la revue.</p>
+              </div>
+            </li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <section class="section showreel wrap" id="showreel" data-reveal>
+      <div class="hub-carousel" id="hubCarousel" role="region" aria-label="Vidéos de présentation du projet" tabindex="0">
+        <div class="hub-carousel-slide is-active" data-slide="0" aria-hidden="false">
+          <video class="hub-carousel-video" muted autoplay loop playsinline preload="metadata" aria-label="Vidéo de présentation du projet">
+            <source src="videos/clip1.mp4" type="video/mp4">
+          </video>
+        </div>
+        <div class="hub-carousel-slide" data-slide="1" aria-hidden="true">
+          <video class="hub-carousel-video" muted autoplay loop playsinline preload="metadata" aria-label="Vidéo de présentation du jeu Roblox">
+            <source src="videos/clip3.mp4" type="video/mp4">
+          </video>
+        </div>
+        <button class="hub-carousel-arrow hub-carousel-arrow--previous" type="button" aria-label="Vidéo précédente"><span aria-hidden="true">‹</span></button>
+        <button class="hub-carousel-arrow hub-carousel-arrow--next" type="button" aria-label="Vidéo suivante"><span aria-hidden="true">›</span></button>
+        <button class="hub-carousel-play" type="button" aria-label="Mettre la vidéo en pause" aria-pressed="true">Pause</button>
+      </div>
+      <div class="hub-carousel-meta">
+        <div class="hub-carousel-dots" role="group" aria-label="Choisir une vidéo">
+          <button class="hub-carousel-dot" type="button" data-slide-to="0" aria-label="Afficher la vidéo 1" aria-current="true"></button>
+          <button class="hub-carousel-dot" type="button" data-slide-to="1" aria-label="Afficher la vidéo 2" aria-current="false"></button>
+        </div>
+        <span class="hub-carousel-counter" id="hubCarouselCounter" aria-live="polite">1 / 2</span>
+      </div>
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">Projet collaboratif · Roblox Studio</span>
+          <h2>Aperçu du travail réalisé.</h2>
+          <p>Vue aérienne du Hub, de l’île centrale et des bases joueurs.</p>
+        </div>
+        <button class="hub-description-next" type="button" aria-label="Passer à la vidéo suivante" aria-controls="hubCarousel">Vidéo suivante <span aria-hidden="true">→</span></button>
+      </div>
+      <div class="hub-analysis">
+        <h3>Conception du Hub et des zones joueurs</h3>
+        <p class="hub-intro">Sur ce projet réalisé avec mes amis de l’université, je me suis occupé de toute la partie visuelle et spatiale du jeu : l’organisation de la carte, l’ambiance et la création des éléments 3D.</p>
+        <div class="hub-points">
+          <article class="hub-point">
+            <span class="hub-point-number">01</span>
+            <h4>Level Design <span>Organisation en étoile</span></h4>
+            <p>J’ai structuré la map autour d’une île centrale reliée à 8 bases joueurs symétriques par des ponts et des allées droites. Ce découpage aide chacun à se repérer et garantit la même distance jusqu’aux œufs au centre.</p>
+          </article>
+          <article class="hub-point">
+            <span class="hub-point-number">02</span>
+            <h4>Environment Art <span>Repères visuels</span></h4>
+            <p>Les portiques et les ponts rouges guident le regard vers le centre, entouré d’un anneau d’eau turquoise et de cerisiers sakura. Une chaîne de montagnes et des arbres en périphérie ferment l’horizon et donnent de la profondeur à la carte.</p>
+          </article>
+          <article class="hub-point">
+            <span class="hub-point-number">03</span>
+            <h4>Création d’assets 3D</h4>
+            <p>J’ai modélisé et assemblé les bases modulaires, les ponts traditionnels, les lanternes, les cerisiers, ainsi que les œufs et les dragons à collectionner.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section wrap" id="parcours" data-reveal>
+      <div class="about-grid">
+        <aside class="profile-card" aria-label="Profil de Samir Nouali">
+          <div>
+            <div class="profile-topline">Level Design · Environment Art</div>
+            <div class="profile-name">Samir<br>Nouali</div>
+            <p class="profile-role">Level Designer, Environment Artist et créateur d’assets 3D</p>
+          </div>
+          <div class="profile-bottom"><span class="profile-seal" aria-hidden="true">✳</span><span>Étudiant en Licence 1<br><strong>Informatique</strong></span></div>
+        </aside>
+        <div class="about-copy">
+          <span class="eyebrow">Mon parcours</span>
+          <h2>Un univers imaginé avec mes amis de l’université.</h2>
+          <p>Je suis Samir, étudiant en L1 Informatique. Avec des amis de l’université, dont mon ami développeur également en L1, je co-crée un jeu Roblox. Je conçois les environnements, la lumière et les assets 3D, puis je les intègre avec l’équipe.</p>
+          <div class="skills">
+            <article class="skill"><span class="skill-num">01</span><div><h3>Éclairage · Roblox Studio</h3><p>Je règle l’éclairage Future ou ShadowMap et utilise Bloom, SunRays, particules et néons pour créer des scènes lisibles.</p></div></article>
+            <article class="skill"><span class="skill-num">02</span><div><h3>Level & Environment Design</h3><p>Je compose le Hub, les portiques, les ponts, les chemins et les bases pour rendre les espaces faciles à parcourir.</p></div></article>
+            <article class="skill"><span class="skill-num">03</span><div><h3>Assets 3D</h3><p>Je crée et intègre des arbres, lanternes, œufs et créatures en tenant compte des performances du jeu.</p></div></article>
+            <article class="skill"><span class="skill-num">04</span><div><h3>Travail en équipe</h3><p>Je collabore avec mes amis, dont le développeur, pour intégrer les décors aux mécaniques. Ma L1 Informatique m’apporte des méthodes de travail et une base en logique.</p></div></article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section world-section" id="projet-roblox" data-reveal>
+      <div class="wrap">
+        <div class="section-head world-section-head">
+          <div class="section-head-copy">
+            <span class="eyebrow">Projet Roblox · travail collaboratif</span>
+            <h2>Environnements et assets du projet Roblox.</h2>
+            <p>Aperçu des lieux, de l’éclairage et des modèles 3D créés pour notre jeu collaboratif.</p>
+          </div>
+          <div class="world-mode-switch">
+            <span class="world-mode-label">Vue de conception</span>
+            <div class="world-mode-options" role="group" aria-label="Mode d’affichage de la galerie">
+              <button class="world-mode-button" type="button" data-world-mode="final" aria-pressed="true">Rendu Final</button>
+              <button class="world-mode-button" type="button" data-world-mode="blockout" aria-pressed="false">Aperçu Blockout / Wireframe</button>
+            </div>
+          </div>
+        </div>
+        <div class="world-grid" data-view-mode="final">
+          <article class="world-card wide" data-tone="sakura" data-environment>
+            <img class="world-image" src="images/portfolio/hub-sakura.png" alt="Vue d’ensemble du Hub Sakura, de ses cerisiers lumineux, des ponts et des bases">
+            <div class="world-placeholder" role="img" aria-label="Rendu à ajouter : images/portfolio/hub-sakura.png"></div>
+            <div class="world-tech-overlay" aria-hidden="true"><span>BLOCKOUT · GRID 1 M</span></div>
+            <span class="world-badge">Environment Art</span>
+            <h3>Le Hub Sakura</h3>
+            <p>Le Hub rassemble les cerisiers, les portiques rouges et les accès aux autres zones. J’ai travaillé son agencement et son éclairage.</p>
+          </article>
+          <article class="world-card wide" data-tone="cyan">
+            <img class="world-image" src="images/portfolio/oeufs-elementaires.png" alt="Œufs élémentaires exposés dans le Hub du jeu">
+            <div class="world-placeholder" role="img" aria-label="Rendu à ajouter : images/portfolio/oeufs-elementaires.png"></div>
+            <span class="world-badge">Assets 3D & Props</span>
+            <h3>Cinq œufs élémentaires</h3>
+            <p>Des modèles aux formes et couleurs distinctes, intégrés à la zone d’éclosion.</p>
+            <div class="egg-tags"><span>Saturne</span><span>Volcan</span><span>Cristal Cyan</span><span>Émeraude</span><span>Roche Arachnide</span></div>
+          </article>
+          <article class="world-card" data-tone="amber" data-environment>
+            <img class="world-image" src="images/portfolio/pont-bases.png" alt="Vue d’un espace de jeu avec portail rouge, plateforme et éléments de décor">
+            <div class="world-placeholder" role="img" aria-label="Rendu à ajouter : images/portfolio/pont-bases.png"></div>
+            <div class="world-tech-overlay" aria-hidden="true"><span>LEVEL DESIGN · GRID 1 M</span></div>
+            <span class="world-badge">Level Design</span>
+            <h3>Le pont & les bases</h3>
+            <p>Le pont et les accès relient le Hub aux bases. Leur disposition facilite les déplacements entre les zones.</p>
+          </article>
+          <article class="world-card" data-tone="violet">
+            <img class="world-image" src="images/portfolio/dragon-compagnon.png" alt="Créatures et dragons compagnons dans l’environnement du jeu">
+            <div class="world-placeholder" role="img" aria-label="Rendu à ajouter : images/portfolio/dragon-compagnon.png"></div>
+            <span class="world-badge">Creature Art</span>
+            <h3>Créatures & dragons</h3>
+            <p>J’ai travaillé les formes et les couleurs des compagnons pour les distinguer dans l’environnement.</p>
+          </article>
+          <article class="world-card" data-tone="emerald" data-environment>
+            <img class="world-image" src="images/portfolio/evolution-rebirth.jpg" alt="Base japonaise de niveau avancé, illustrant l’évolution du joueur">
+            <div class="world-placeholder" role="img" aria-label="Rendu à ajouter : images/portfolio/evolution-rebirth.jpg"></div>
+            <div class="world-tech-overlay" aria-hidden="true"><span>PROGRESSION · GRID 1 M</span></div>
+            <span class="world-badge">Game Loop & Progression</span>
+            <h3>Évolution & Rebirth</h3>
+            <p>La base évolue au fil de la progression. Cette capture montre un palier avancé du système de Rebirth.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="closing" id="contact" data-reveal>
+      <div class="wrap">
+        <span class="eyebrow">Contact</span>
+        <h2>Des premiers blocs gris au niveau jouable.</h2>
+        <p>Que ce soit sur Aether Citadel ou sur Roblox Studio, j’aime construire des niveaux de A à Z : des parcours fluides, des lumières qui guident naturellement le joueur et des pièces 3D bien optimisées. Envie de discuter d’un projet ou d’une opportunité ?</p>
+        <div class="closing-actions">
+          <a class="button button-primary" href="mailto:noualisamir44@gmail.com">Me contacter</a>
+          <a class="button button-quiet" href="https://www.roblox.com/fr/games/78337103046017/Egg-Simulator" target="_blank" rel="noopener noreferrer">Jouer sur Roblox <span aria-hidden="true">↗</span></a>
+          <a class="button button-quiet" href="https://akhyto032-cyber.github.io/CV/" target="_blank" rel="noopener noreferrer">Voir mon CV <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section wrap" id="carnet-creation" data-reveal>
+      <div class="section-head">
+        <span class="eyebrow">CARNET DE CRÉATION · DU BROUILLON AU RÉSULTAT FINAL</span>
+        <h2>Comment j'ai construit les deux projets étape par étape</h2>
+        <p>Pour ce travail, je voulais montrer concrètement comment je m'organise quand je crée un niveau de A à Z. Que ce soit en solo sur navigateur avec Aether Citadel ou en équipe avec mes potes de L1 Informatique sur Roblox, je suis toujours la même logique : je commence par régler les tailles et les déplacements pour que ce soit agréable à jouer, puis je construis les pièces 3D, je règle la lumière et je prépare tout pour que le code fonctionne bien derrière.</p>
+      </div>
+
+      <div class="aether-process">
+        <div class="aether-process-heading">
+          <h3>PARTIE 1 : AETHER CITADEL (DÉMO 3D SUR NAVIGATEUR)</h3>
+        </div>
+        <ol class="aether-steps">
+          <li class="aether-step">
+            <span class="aether-step-number">01</span>
+            <div>
+              <h4>Fixer les bonnes tailles dès le départ</h4>
+              <p>Avant de poser le moindre décor, j'ai réglé la taille du personnage à 1,80 m pour avoir une vraie référence. À partir de là, j'ai calibré tout le reste : les petits murets font 1,10 m (debout la tourelle te repère, mais dès que tu t'accroupis tu es caché), les grands murs font 2,20 m pour bloquer complètement la vue, les marches sont régulières pour ne pas bloquer les pieds et les sauts sont réglés à 3,20 m. Ça évite d'avoir un décor joli mais injouable.</p>
+            </div>
+          </li>
+          <li class="aether-step">
+            <span class="aether-step-number">02</span>
+            <div>
+              <h4>Monter le brouillon jouable (le Blockout)</h4>
+              <p>Ensuite, j'ai construit tout le niveau avec des blocs gris très simples pour tester le parcours. J'ai aligné la grande arche d'entrée directement face au monument du fond pour que le joueur comprenne tout de suite où il doit aller, sans avoir besoin de flèches ou de tutoriel. J'ai aussi créé deux chemins : passer par l'allée centrale en jouant à cache-cache avec la tourelle, ou prendre l'escalier sur le côté pour passer par les passerelles en hauteur.</p>
+            </div>
+          </li>
+          <li class="aether-step">
+            <span class="aether-step-number">03</span>
+            <div>
+              <h4>Fabriquer un kit de pièces modulaires</h4>
+              <p>Une fois que le parcours marchait bien, j'ai remplacé les blocs de test par un kit d'éléments réutilisables (murs, piliers, escaliers, passerelles), un peu comme des Lego. Tout est calé sur une grille précise pour que les pièces s'emboîtent proprement sans trous ni chevauchements. C'est beaucoup plus propre et plus rapide que de modéliser chaque mur un par un.</p>
+            </div>
+          </li>
+          <li class="aether-step">
+            <span class="aether-step-number">04</span>
+            <div>
+              <h4>Gérer les couleurs, la lumière et le décor au loin</h4>
+              <p>Pour que le joueur se repère facilement même en courant, j'ai mis un sol clair et des murs plus sombres. J'ai aussi utilisé des lumières colorées comme repères : du bleu pour les objectifs à activer, et du rouge/orange pour le danger de la tourelle. Enfin, j'ai ajouté des ponts et des montagnes dans la brume tout autour de la zone pour donner de la profondeur et éviter l'effet « niveau posé dans le vide ».</p>
+            </div>
+          </li>
+          <li class="aether-step">
+            <span class="aether-step-number">05</span>
+            <div>
+              <h4>Relier le gameplay et ajouter les outils de vérification</h4>
+              <p>Pour finir, j'ai connecté tous les éléments au jeu : la tourelle qui lance des rayons 3D pour vérifier si elle voit la tête, le torse ou les pieds du joueur, les trois relais à activer et la grande porte finale qui s'ouvre. J'ai aussi ajouté des raccourcis clavier pour qu'on puisse afficher en direct mon brouillon de départ (Blockout), le maillage 3D (Wireframe) ou le studio qui isole chaque pièce une par une.</p>
+            </div>
+          </li>
+        </ol>
+      </div>
+
+      <div class="aether-process">
+        <div class="aether-process-heading">
+          <h3>PARTIE 2 : PROJET ROBLOX (EGG SIMULATOR / SANCTUAIRE SAKURA)</h3>
+        </div>
+        <ol class="aether-steps">
+          <li class="aether-step">
+            <span class="aether-step-number">01</span>
+            <div>
+              <h4>Répartition du travail en équipe et plan en étoile</h4>
+              <p>Ce jeu a été réalisé avec mes amis de L1 Informatique. On s'est partagé les rôles : mon pote développeur s'est occupé de toute la partie code (argent, inventaire, système de Rebirth, échanges entre joueurs et menus) et moi j'ai géré toute la map, l'ambiance et les modèles 3D sur Roblox Studio. J'ai organisé la carte en étoile avec 8 bases joueurs placées en cercle autour d'une île centrale : comme ça, tous les joueurs sont à exactement la même distance du centre et voient l'objectif dès qu'ils sortent de chez eux.</p>
+            </div>
+          </li>
+          <li class="aether-step">
+            <span class="aether-step-number">02</span>
+            <div>
+              <h4>Création des bases modulaires et des allées</h4>
+              <p>Plutôt que de refaire huit fois le même travail, j'ai créé une base modulaire complète que j'ai dupliquée autour du centre. Chaque base a un sol en bois, des murets propres, un grand portique rouge à l'entrée, un panneau « Base Libre » au-dessus et des emplacements ronds roses au sol pour poser les créatures. Entre les bases et le centre, j'ai tracé des allées droites bordées de petites barrières et de lanternes pour guider naturellement les déplacements.</p>
+            </div>
+          </li>
+          <li class="aether-step">
+            <span class="aether-step-number">03</span>
+            <div>
+              <h4>Mise en valeur de l'île centrale et repères visuels</h4>
+              <p>Dans un jeu multijoueur, il faut que la zone principale saute aux yeux. J'ai entouré l'île centrale d'un grand anneau d'eau turquoise qui contraste bien avec le sol gris autour. Les quatre ponts rouges et les grands portiques servent de repères visuels : même à l'autre bout de la carte, on repère tout de suite les passages entre sa base personnelle et la zone centrale où apparaissent les œufs.</p>
+            </div>
+          </li>
+          <li class="aether-step">
+            <span class="aether-step-number">04</span>
+            <div>
+              <h4>Ajout des cerisiers sakura et fermeture de l'horizon</h4>
+              <p>Pour donner son identité au décor, j'ai placé des cerisiers sakura roses autour de l'île centrale et le long des chemins. J'ai fait attention à leur taille et à leur placement pour qu'ils habillent bien la scène sans jamais gêner la caméra ni cacher la vue vers le centre. Tout autour de la map, j'ai ajouté une bordure verte avec des sapins et une chaîne de montagnes pour fermer l'horizon et donner l'impression d'un vrai monde.</p>
+            </div>
+          </li>
+          <li class="aether-step">
+            <span class="aether-step-number">05</span>
+            <div>
+              <h4>Modélisation des œufs, lanternes et créatures 3D</h4>
+              <p>En plus des bâtiments, j'ai créé et assemblé les objets du jeu : les lanternes, les statues, les cinq œufs élémentaires (Saturne, Volcan, Cristal Cyan, Émeraude, Roche Arachnide) et les dragons que le joueur collectionne. J'ai travaillé leurs formes et leurs couleurs pour qu'on reconnaisse chaque œuf et chaque créature au premier coup d'œil, tout en gardant des modèles légers pour que le jeu reste fluide même avec plusieurs joueurs connectés.</p>
+            </div>
+          </li>
+          <li class="aether-step">
+            <span class="aether-step-number">06</span>
+            <div>
+              <h4>Éclairage sur Roblox Studio et préparation pour le code</h4>
+              <p>Une fois toute la map assemblée, j'ai réglé l'éclairage dans Roblox Studio en mode ShadowMap / Future avec une ambiance de soleil couchant (Golden Hour) qui fait ressortir les reflets sur l'eau et les couleurs des cerisiers. J'ai dosé les effets lumineux (Bloom et néons) pour que ce soit joli sans éblouir. Enfin, j'ai rangé et nommé proprement tous mes dossiers et mes pièces dans Studio pour que mon pote développeur puisse facilement relier ses scripts aux socles, aux portails et aux panneaux de classement.</p>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="section wrap documentation-section" id="documentation-complete" data-reveal>
+      <div class="section-head documentation-intro">
+        <span class="eyebrow">DOCUMENTATION COMPLÈTE · MÉTHODE &amp; ÉTAPES DE CRÉATION</span>
+        <h2>Tout le détail de mon travail sur les deux projets</h2>
+        <p>Pour ce rendu, je voulais détailler précisément comment je m'y prends pour concevoir un environnement de jeu de zéro. Que je travaille tout seul sur navigateur avec Aether Citadel ou en équipe avec mes potes de L1 Informatique sur notre jeu Roblox, j'applique toujours la même méthode : je commence par poser des règles de tailles et de déplacements pour que le jeu soit agréable à prendre en main, je teste le parcours avec des formes simples, puis je fabrique les pièces 3D, je règle la lumière et j'organise mes fichiers pour que la programmation derrière se passe sans galère.</p>
+        <p>Même si je m'occupe surtout de la partie visuelle, du Level Design et des assets 3D, ma formation en L1 Informatique m'aide énormément dans ma façon de bosser. Au lieu de poser des objets au hasard dans la scène, je réfléchis comme quand on structure un programme : je découpe mon décor en petits modules réutilisables, je fixe des variables précises (hauteur des murs, distance des sauts, largeur des allées), je fais des tests réguliers pour corriger les bugs de collision ou de caméra, et je range toute ma hiérarchie de dossiers proprement.</p>
+        <p>Voici donc toutes les étapes détaillées de la création de mes deux projets, du tout premier brouillon jusqu'au résultat final.</p>
+      </div>
+
+      <div class="aether-process">
+        <div class="aether-process-heading">
+          <h3>PROJET 1 : AETHER CITADEL (VERTICAL SLICE 3D JOUABLE SUR NAVIGATEUR)</h3>
+        </div>
+        <ol class="aether-steps">
+          <li class="aether-step">
+            <span class="aether-step-number">01</span>
+            <div>
+              <h4>Fixer les métriques et les règles du joueur avant de construire</h4>
+              <p>Avant de modéliser le moindre mur ou de placer une seule lumière, j'ai commencé par définir les dimensions exactes de mon personnage : il mesure 1,80 m debout et 1,00 m quand il s'accroupit. En jeu vidéo, c'est la base absolue, parce que si on n'a pas d'échelle de référence, on se retrouve vite avec des portes minuscules ou des couloirs immenses où le joueur a l'air d'une fourmi.</p>
+              <p>À partir de ces 1,80 m, j'ai calculé toutes les tailles du décor pour qu'elles aient un sens en jeu. Par exemple, j'ai fixé la hauteur des petits murets à 1,10 m : debout, la tête et les épaules du personnage dépassent, donc la tourelle ennemie peut le repérer ; mais dès que le joueur appuie sur la touche pour s'accroupir, il passe sous la barre des 1,10 m et devient complètement invisible. À l'inverse, les grands murs pleins font 2,20 m pour bloquer totalement la vue même debout. J'ai aussi réglé les marches d'escalier à 20 cm de haut pour que le personnage monte sans accrocher, et la distance des sauts à 3,20 m pour que ce soit faisable sans être trop facile.</p>
+            </div>
+          </li>
+          <li class="aether-step">
+            <span class="aether-step-number">02</span>
+            <div>
+              <h4>Monter le brouillon jouable en blocs gris (le Blockout)</h4>
+              <p>Une fois les tailles fixées, j'ai construit l'intégralité du niveau uniquement avec des blocs gris sans texture (ce qu'on appelle le Blockout ou Greyboxing). L'intérêt de cette étape, c'est de pouvoir tester le jeu manette ou clavier en main très vite, et de déplacer un mur ou élargir un passage en dix secondes si on se rend compte que le parcours n'est pas fun, sans avoir perdu des heures à faire de la belle 3D.</p>
+              <p>Dès l'apparition du joueur au début du niveau, j'ai travaillé la ligne de vue (Sightline) : j'ai placé une grande arche d'entrée qui cadre directement le grand monument tout au fond de la citadelle. Comme ça, sans aucun texte ni flèche géante à l'écran, le joueur comprend immédiatement où il doit aller. J'ai gardé cette version brouillon accessible en direct dans le jeu (touche 2) avec les lignes de parcours tracées au sol pour montrer comment le niveau a été pensé à la base.</p>
+            </div>
+          </li>
+          <li class="aether-step">
+            <span class="aether-step-number">03</span>
+            <div>
+              <h4>Créer une bifurcation tactique (Allée centrale vs Passage en hauteur)</h4>
+              <p>Je ne voulais pas faire un simple couloir tout droit où on avance sans réfléchir. J'ai donc divisé la zone centrale en deux chemins bien distincts pour laisser le choix au joueur selon sa façon de jouer.</p>
+              <p>Le premier chemin passe tout droit par l'allée principale : c'est le trajet le plus court, mais il est surveillé par une tourelle qui balaie la zone avec son laser. Le joueur doit donc observer le rythme de rotation de la tourelle et avancer de couvert en couvert en s'accroupissant derrière les murets de 1,10 m. Le deuxième chemin demande un peu plus d'observation : sur le côté droit, un escalier dégagé permet de monter sur des passerelles en hauteur. Ce passage évite le laser de la tourelle, mais demande de bien gérer ses sauts de plateforme en plateforme à 3,20 m de vide. Les deux chemins se rejoignent ensuite devant le grand escalier du sanctuaire.</p>
+            </div>
+          </li>
+          <li class="aether-step">
+            <span class="aether-step-number">04</span>
+            <div>
+              <h4>Remplacer les blocs par un kit modulaire sur grille stricte</h4>
+              <p>Quand le parcours et les sensations de déplacement étaient validés, je suis passé à la création des vrais éléments d'architecture. Plutôt que de modéliser chaque bâtiment d'un seul bloc, j'ai fabriqué un kit de pièces modulaires (piliers, pans de murs, arches, marches, passerelles, murets de couverture) qui s'emboîtent exactement comme des Lego.</p>
+              <p>Toutes mes pièces sont calées sur une grille stricte de 1 mètre et 4 mètres. Ça permet d'assembler toute la citadelle proprement, sans trous entre deux murs et sans que deux surfaces se superposent (ce qui crée des clignotements visuels dégueulasses à l'écran). En plus, réutiliser les mêmes pièces optimisées permet au jeu de tourner à 60 images par seconde directement dans un navigateur web sans faire ramer l'ordinateur.</p>
+            </div>
+          </li>
+          <li class="aether-step">
+            <span class="aether-step-number">05</span>
+            <div>
+              <h4>Travailler l'ambiance, les contrastes et le décor lointain (Vista)</h4>
+              <p>Pour l'habillage visuel (Environment Art), ma priorité était que le niveau reste super lisible même quand le joueur court ou saute. J'ai donc joué sur le contraste des matériaux : le sol où l'on marche est en pierre calcaire claire, tandis que les murs et les obstacles sont en béton sombre. De cette façon, le chemin praticable saute aux yeux immédiatement. J'ai aussi utilisé un code couleur lumineux simple : le bleu cyan indique les objectifs (les trois relais à activer et la porte finale), alors que le rouge et l'orange signalent le danger (le laser de la tourelle et le haut des murets exposés).</p>
+              <p>Enfin, pour éviter d'avoir l'impression que le niveau flotte au milieu du vide, j'ai construit un décor tout autour de la zone jouable : des grands viaducs, des tours monolithiques et des montagnes dans la brume. Ça donne tout de suite de la profondeur et ça rend l'univers beaucoup plus crédible.</p>
+            </div>
+          </li>
+          <li class="aether-step">
+            <span class="aether-step-number">06</span>
+            <div>
+              <h4>Régler les bugs de caméra, les collisions et la détection par Raycast 3D</h4>
+              <p>En testant le jeu, je suis tombé sur deux gros problèmes techniques qu'il a fallu corriger. D'abord, sur la première version, une barre de garde-corps mal placée bloquait l'entrée de l'escalier Est, et la tourelle repérait le joueur même à travers les murs pleins parce qu'elle calculait juste une distance mathématique.</p>
+              <p>J'ai donc revu les collisions de l'escalier pour que le passage soit totalement libre, et j'ai codé un vrai système de détection par lancer de rayons 3D (Raycasting). Concrètement, à chaque image, la tourelle tire trois rayons invisibles vers les pieds, le torse et la tête du joueur : si un mur ou un muret coupe le rayon, la tourelle ne voit rien. J'ai aussi relié l'activation des trois relais dispersés dans le niveau à l'ouverture mécanique de la grande porte blindée du sanctuaire.</p>
+            </div>
+          </li>
+          <li class="aether-step">
+            <span class="aether-step-number">07</span>
+            <div>
+              <h4>Intégrer un Studio d'inspection et des outils de revue en direct</h4>
+              <p>Comme ce projet sert à montrer mon travail sur un CV, j'ai ajouté une barre d'outils en haut de l'écran pour dévoiler tout l'envers du décor. Avec les touches 1 à 5, on peut basculer instantanément entre le rendu final, mon Blockout annoté, le rendu argile sans texture (Clay) pour juger uniquement les ombres et les volumes, le maillage 3D (Wireframe) et le damier de calibration UV (UV Checker) qui prouve que mes textures ne sont pas étirées. J'ai aussi créé un onglet « Studio Assets » qui isole chacune de mes 8 pièces modulaires sur un plateau tournant à côté d'une règle de 1,80 m pour pouvoir inspecter leur construction en détail.</p>
+            </div>
+          </li>
+        </ol>
+      </div>
+
+      <div class="aether-process">
+        <div class="aether-process-heading">
+          <h3>PROJET 2 : EGG SIMULATOR / SANCTUAIRE SAKURA (PROJET D'ÉQUIPE ROBLOX)</h3>
+        </div>
+        <ol class="aether-steps">
+          <li class="aether-step">
+            <span class="aether-step-number">01</span>
+            <div>
+              <h4>Organisation en équipe L1 Informatique et partage des rôles</h4>
+              <p>Ce deuxième projet est un jeu multijoueur développé sur Roblox Studio avec mes amis de la fac en L1 Informatique. Dès le début, on s'est réparti le travail selon nos points forts pour avancer efficacement : mon pote développeur s'est occupé de toute la programmation en Lua (système d'argent, inventaire, éclosion des œufs, système de Rebirth, échanges entre joueurs et menus d'interface), tandis que j'ai pris en charge toute la conception de la carte, l'ambiance lumineuse et la création des modèles 3D.</p>
+              <p>Travailler à plusieurs nous a obligés à bien communiquer dès le départ : avant même de placer les premiers décors, on s'est mis d'accord sur le fonctionnement exact de la boucle de jeu (le joueur sort de sa base, va chercher des œufs au centre, revient faire éclore ses créatures chez lui et améliore sa base) pour que mon architecture colle parfaitement aux mécaniques codées par mon pote.</p>
+            </div>
+          </li>
+          <li class="aether-step">
+            <span class="aether-step-number">02</span>
+            <div>
+              <h4>Conception du plan en étoile pour l'équité multijoueur</h4>
+              <p>Sur un jeu multijoueur de type Simulator où plusieurs joueurs apparaissent en même temps, le Level Design doit être super juste pour tout le monde. J'ai donc choisi de structurer toute la map selon un plan en étoile (organisation radiale) : j'ai placé 8 emplacements de bases joueurs en cercle autour d'une grande île centrale, reliés par des allées droites et quatre ponts.</p>
+              <p>Ce choix règle deux gros problèmes d'un coup. Premièrement, l'équité : peu importe la base attribuée au joueur quand il rejoint le serveur, il est exactement à la même distance du centre que ses voisins, personne n'est avantagé. Deuxièmement, l'orientation : dès que le joueur apparaît dans sa base et franchit le grand portique d'entrée, il a l'île centrale pile en face de lui. Il n'a pas besoin de chercher son chemin, la forme de la map le guide toute seule.</p>
+            </div>
+          </li>
+          <li class="aether-step">
+            <span class="aether-step-number">03</span>
+            <div>
+              <h4>Création d'un kit de bases modulaires et structuration des allées</h4>
+              <p>Pour construire les huit bases joueurs sans faire huit fois le même travail à la main et risquer des décalages, j'ai créé une base modulaire complète que j'ai ensuite dupliquée et tournée proprement autour du cercle central. Chaque base possède un plancher en bois clair chaleureux, des murets sombres avec une bordure blanche propre pour bien délimiter le terrain de chaque joueur, un grand portique rouge à l'entrée et un panneau en hauteur indiquant « Base Libre » quand l'emplacement est disponible.</p>
+              <p>À l'intérieur de chaque parcelle, j'ai aligné des socles ronds roses qui servent d'emplacements pour poser les créatures et faire évoluer la base au fil de la progression. Entre les bases et l'île centrale, j'ai tracé des allées rectilignes bordées de petites barrières et de lanternes : ça canalise les déplacements tout en gardant une vue dégagée sur toute la carte.</p>
+            </div>
+          </li>
+          <li class="aether-step">
+            <span class="aether-step-number">04</span>
+            <div>
+              <h4>Mise en valeur de l'île centrale et repères visuels longue distance</h4>
+              <p>Dans ce type de jeu, le centre de la carte est le cœur de l'action : c'est là que les joueurs se croisent et achètent leurs œufs. Il fallait donc que cette zone attire immédiatement l'œil depuis n'importe quel endroit de la map. J'ai entouré l'île centrale d'un large anneau d'eau turquoise très lumineuse qui tranche nettement avec le sol en pierre grise tout autour.</p>
+              <p>J'ai également utilisé la couleur rouge vif comme repère visuel majeur : les quatre ponts traditionnels courbés qui enjambent l'eau et les grands portiques d'entrée des bases créent un contraste fort. Même quand on est tout au fond de la carte près des panneaux de classement, on repère en une fraction de seconde les passages entre les zones personnelles (les bases) et la zone publique centrale.</p>
+            </div>
+          </li>
+          <li class="aether-step">
+            <span class="aether-step-number">05</span>
+            <div>
+              <h4>Habillage végétal avec les cerisiers sakura et fermeture de l'horizon</h4>
+              <p>Pour donner une vraie identité visuelle au sanctuaire, j'ai implanté des cerisiers sakura aux feuillages roses autour de l'île centrale et le long des chemins extérieurs. J'ai fait très attention à leur placement et à leur hauteur : en Environment Art, une erreur classique consiste à mettre trop d'arbres au milieu du passage, ce qui bloque la caméra à la troisième personne des joueurs. Ici, les arbres encadrent les ponts et habillent les bords sans jamais gêner la visibilité.</p>
+              <p>Pour éviter que les joueurs voient le bord plat de la carte (l'effet « monde coupé au couteau »), j'ai entouré toute la zone jouable d'une ceinture d'herbe avec une piste circulaire, des rangées de sapins et une grande chaîne de montagnes low-poly bleutées tout autour. Ça ferme proprement l'horizon et donne l'impression d'être dans une vraie vallée entourée de montagnes.</p>
+            </div>
+          </li>
+          <li class="aether-step">
+            <span class="aether-step-number">06</span>
+            <div>
+              <h4>Modélisation des œufs élémentaires, lanternes et créatures (Dragons)</h4>
+              <p>En parallèle du décor, j'ai modélisé et assemblé tous les objets 3D avec lesquels le joueur interagit : les lanternes traditionnelles, les petites statues décoratives placées aux coins des bases, les cinq œufs élémentaires (Saturne, Volcan, Cristal Cyan, Émeraude et Roche Arachnide) ainsi que les différents dragons et créatures que l'on collectionne.</p>
+              <p>Sur chaque modèle, j'ai particulièrement travaillé la silhouette et les couleurs pour qu'on puisse différencier la rareté et l'élément d'un œuf ou d'un dragon au premier coup d'œil, même de loin. J'ai aussi veillé à garder des modèles légers et bien optimisés : sur Roblox, comme plusieurs joueurs se baladent en même temps avec plusieurs dragons qui les suivent, il faut absolument limiter le nombre de pièces inutiles pour éviter les chutes de FPS.</p>
+            </div>
+          </li>
+          <li class="aether-step">
+            <span class="aether-step-number">07</span>
+            <div>
+              <h4>Éclairage sur Roblox Studio et préparation technique pour le code</h4>
+              <p>Une fois toute la carte terminée, j'ai passé du temps sur les réglages d'éclairage dans Roblox Studio en utilisant le moteur ShadowMap / Future. J'ai réglé le soleil en fin de journée (ambiance Golden Hour) pour obtenir une lumière chaude et dorée qui crée de beaux reflets sur l'eau turquoise et des ombres douces derrière les portiques et les cerisiers. J'ai dosé les effets de post-traitement (Bloom, rayons du soleil et matériaux néon sur les lanternes et les œufs) pour donner un côté magique sans que ça pique les yeux.</p>
+              <p>Enfin, avant de passer le relais à mon pote développeur, j'ai fait un gros travail de rangement technique : j'ai renommé proprement chaque dossier, chaque socle d'apparition, chaque zone d'achat d'œufs, les points de téléportation et les grands panneaux de classement au fond de la map. Grâce à cette organisation claire, il a pu brancher ses scripts directement sur mes modèles sans perdre de temps à chercher où se trouvait chaque pièce.</p>
+            </div>
+          </li>
+        </ol>
+      </div>
+
+      <div class="aether-process">
+        <div class="aether-process-heading">
+          <p>En combinant ces deux projets, j'ai pu mettre en pratique tout ce qui me plaît dans la création de jeux vidéo : réfléchir à l'expérience du joueur avec le Level Design, créer des ambiances lisibles avec l'Environment Art, fabriquer des modèles 3D propres et travailler avec la même rigueur technique que ce que j'apprends en informatique.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <div>
+        <div class="footer-name">Samir Nouali · 2026</div>
+        <div class="footer-meta">Level Designer · Environment Artist · Créateur d’assets 3D</div>
+      </div>
+      <nav class="footer-links" aria-label="Liens de contact et projets">
+        <a href="mailto:noualisamir44@gmail.com">Contact</a>
+        <a href="https://www.roblox.com/fr/games/78337103046017/Egg-Simulator" target="_blank" rel="noopener noreferrer">Roblox ↗</a>
+      </nav>
+    </div>
+  </footer>
+  <script>
+    "use strict";
+
+    const worldGrid = document.querySelector(".world-grid");
+    document.querySelectorAll("[data-world-mode]").forEach(button => {
+      button.addEventListener("click", () => {
+        const mode = button.dataset.worldMode;
+        worldGrid.dataset.viewMode = mode;
+        document.querySelectorAll("[data-world-mode]").forEach(modeButton => {
+          modeButton.setAttribute("aria-pressed", String(modeButton === button));
+        });
+      });
+    });
+    document.querySelectorAll(".world-card .world-image").forEach(image => {
+      image.addEventListener("error", () => image.closest(".world-card").classList.add("image-missing"));
+    });
+
+    const carousel = document.getElementById("hubCarousel");
+    if (carousel) {
+      const slides = Array.from(carousel.querySelectorAll(".hub-carousel-slide"));
+      const videos = slides.map(slide => slide.querySelector("video"));
+      const dots = Array.from(document.querySelectorAll(".hub-carousel-dot"));
+      const counter = document.getElementById("hubCarouselCounter");
+      const playbackButton = carousel.querySelector(".hub-carousel-play");
+      const previousButton = carousel.querySelector(".hub-carousel-arrow--previous");
+      const nextButton = carousel.querySelector(".hub-carousel-arrow--next");
+      const descriptionNextButton = document.querySelector(".hub-description-next");
+      let activeIndex = 0;
+      let pointerStart = null;
+
+      function updatePlaybackButton() {
+        const paused = videos[activeIndex].paused;
+        playbackButton.textContent = paused ? "Lecture" : "Pause";
+        playbackButton.setAttribute("aria-label", paused ? "Lire la vidéo" : "Mettre la vidéo en pause");
+        playbackButton.setAttribute("aria-pressed", String(!paused));
+      }
+
+      function playActiveVideo() {
+        const playRequest = videos[activeIndex].play();
+        if (playRequest && typeof playRequest.catch === "function") {
+          playRequest.catch(updatePlaybackButton);
+        }
+        updatePlaybackButton();
+      }
+
+      function showSlide(index) {
+        activeIndex = (index + slides.length) % slides.length;
+        slides.forEach((slide, slideIndex) => {
+          const isActive = slideIndex === activeIndex;
+          slide.classList.toggle("is-active", isActive);
+          slide.setAttribute("aria-hidden", String(!isActive));
+        });
+        videos.forEach((video, videoIndex) => {
+          const isActive = videoIndex === activeIndex;
+          video.autoplay = isActive;
+          if (isActive) {
+            video.muted = true;
+            video.loop = true;
+            video.playsInline = true;
+          } else {
+            video.pause();
+          }
+        });
+        dots.forEach((dot, dotIndex) => {
+          dot.setAttribute("aria-current", String(dotIndex === activeIndex));
+        });
+        counter.textContent = `${activeIndex + 1} / ${slides.length}`;
+        playActiveVideo();
+      }
+
+      videos.forEach((video, videoIndex) => {
+        video.addEventListener("play", updatePlaybackButton);
+        video.addEventListener("pause", updatePlaybackButton);
+        video.addEventListener("error", () => {
+          if (videoIndex === activeIndex) {
+            playbackButton.textContent = "Indisponible";
+            playbackButton.setAttribute("aria-label", "La vidéo n'a pas pu être lue");
+            playbackButton.setAttribute("aria-pressed", "false");
+          }
+        });
+      });
+      previousButton.addEventListener("click", () => showSlide(activeIndex - 1));
+      nextButton.addEventListener("click", () => showSlide(activeIndex + 1));
+      descriptionNextButton.addEventListener("click", () => showSlide(activeIndex + 1));
+      dots.forEach(dot => {
+        dot.addEventListener("click", () => showSlide(Number(dot.dataset.slideTo)));
+      });
+      playbackButton.addEventListener("click", () => {
+        const activeVideo = videos[activeIndex];
+        if (activeVideo.paused) playActiveVideo();
+        else activeVideo.pause();
+      });
+      carousel.addEventListener("keydown", event => {
+        if (event.key === "ArrowLeft") {
+          event.preventDefault();
+          showSlide(activeIndex - 1);
+        } else if (event.key === "ArrowRight") {
+          event.preventDefault();
+          showSlide(activeIndex + 1);
+        }
+      });
+      carousel.addEventListener("pointerdown", event => {
+        if (event.target.closest("button")) return;
+        pointerStart = { x: event.clientX, y: event.clientY };
+      });
+      carousel.addEventListener("pointerup", event => {
+        if (!pointerStart) return;
+        const deltaX = event.clientX - pointerStart.x;
+        const deltaY = event.clientY - pointerStart.y;
+        pointerStart = null;
+        if (Math.abs(deltaX) > 50 && Math.abs(deltaX) > Math.abs(deltaY)) {
+          showSlide(activeIndex + (deltaX < 0 ? 1 : -1));
+        }
+      });
+      carousel.addEventListener("pointercancel", () => {
+        pointerStart = null;
+      });
+      videos[0].muted = true;
+      videos[0].loop = true;
+      videos[0].playsInline = true;
+      showSlide(0);
+    }
+
+    if ("IntersectionObserver" in window) {
+      const observer = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: .12 });
+      document.querySelectorAll("[data-reveal]").forEach(element => observer.observe(element));
+    } else {
+      document.querySelectorAll("[data-reveal]").forEach(element => element.classList.add("is-visible"));
+    }
+  </script>
+</body>
+</html>
