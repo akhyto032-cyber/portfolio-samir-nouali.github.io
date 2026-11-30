@@ -1,0 +1,2691 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>AETHER CITADEL // VERTICAL SLICE — Level Design & Environment Art</title>
+
+    <!-- Styles autonomes garantissant un rendu instantané sans aucun texte brut -->
+    <style>
+        :root {
+            --bg-slate: #090b10;
+            --panel-bg: rgba(11, 15, 25, 0.84);
+            --panel-border: rgba(148, 163, 184, 0.18);
+            --cyan: #00e5ff;
+            --cyan-dim: rgba(0, 229, 255, 0.16);
+            --amber: #ffb703;
+            --amber-dim: rgba(255, 183, 3, 0.16);
+            --danger: #ef4444;
+            --emerald: #10b981;
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+            --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+            --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        html, body {
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            background-color: var(--bg-slate);
+            color: var(--text-main);
+            font-family: var(--font-sans);
+        }
+
+        /* Viewport WebGL Plein Écran */
+        #viewport-container {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 1;
+            cursor: grab;
+        }
+        #viewport-container:active {
+            cursor: grabbing;
+        }
+        #viewport-container canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Écran de chargement / Diagnostic WebGL */
+        #boot-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            background: radial-gradient(circle at center, #111827 0%, #090b10 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            transition: opacity 0.4s ease, visibility 0.4s ease;
+        }
+        #boot-overlay.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+        .spinner {
+            width: 38px;
+            height: 38px;
+            border: 3px solid rgba(0, 229, 255, 0.2);
+            border-top-color: var(--cyan);
+            border-radius: 50%;
+            animation: spin 0.85s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* Calque HUD (pointer-events: none sur le conteneur, auto sur les panneaux) */
+        #hud-layer {
+            position: fixed;
+            inset: 0;
+            z-index: 20;
+            pointer-events: none;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 12px;
+            transition: opacity 0.25s ease;
+        }
+        #hud-layer.hud-hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .ue-panel {
+            pointer-events: auto;
+            background: var(--panel-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--panel-border);
+            border-radius: 12px;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.48);
+        }
+
+        /* Barre Supérieure */
+        .top-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .brand-box {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 14px;
+        }
+        .brand-dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: var(--cyan);
+            box-shadow: 0 0 10px var(--cyan);
+        }
+        .brand-title {
+            font-family: var(--font-mono);
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            color: #fff;
+        }
+        .brand-sub {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            color: var(--text-muted);
+            letter-spacing: 0.05em;
+        }
+
+        .toolbar-group {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 4px;
+            padding: 5px;
+        }
+
+        .ue-btn {
+            pointer-events: auto;
+            appearance: none;
+            border: 1px solid transparent;
+            background: rgba(30, 41, 59, 0.55);
+            color: #cbd5e1;
+            font-family: var(--font-mono);
+            font-size: 11px;
+            font-weight: 600;
+            padding: 6px 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .ue-btn:hover {
+            background: rgba(51, 65, 85, 0.85);
+            color: #fff;
+            border-color: rgba(148, 163, 184, 0.35);
+        }
+        .ue-btn.active-cyan {
+            background: var(--cyan-dim);
+            color: var(--cyan);
+            border-color: rgba(0, 229, 255, 0.55);
+            box-shadow: 0 0 14px rgba(0, 229, 255, 0.18);
+        }
+        .ue-btn.active-amber {
+            background: var(--amber-dim);
+            color: var(--amber);
+            border-color: rgba(255, 183, 3, 0.55);
+        }
+
+        /* Zone Centrale : Panneau Gauche + Alertes */
+        .middle-area {
+            flex: 1;
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            margin-top: 10px;
+            position: relative;
+        }
+
+        .side-inspector {
+            width: 300px;
+            max-width: calc(100vw - 24px);
+            max-height: calc(100vh - 145px);
+            overflow-y: auto;
+            padding: 12px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .side-inspector::-webkit-scrollbar { width: 4px; }
+        .side-inspector::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.3); border-radius: 4px; }
+
+        .section-header {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--cyan);
+            border-bottom: 1px solid rgba(148, 163, 184, 0.15);
+            padding-bottom: 5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .metric-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-family: var(--font-mono);
+            font-size: 11px;
+            line-height: 1.5;
+        }
+        .metric-label { color: var(--text-muted); }
+        .metric-val { color: #f8fafc; font-weight: 600; }
+
+        .badge {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 6px;
+        }
+        .badge-cyan { background: var(--cyan-dim); color: var(--cyan); border: 1px solid rgba(0, 229, 255, 0.35); }
+        .badge-amber { background: var(--amber-dim); color: var(--amber); border: 1px solid rgba(255, 183, 3, 0.35); }
+        .badge-green { background: rgba(16, 185, 129, 0.16); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.35); }
+        .badge-red { background: rgba(239, 68, 68, 0.2); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.45); }
+
+        .zone-jump-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 5px;
+        }
+
+        /* Bannière d'alerte tourelle */
+        #turret-alert {
+            position: fixed;
+            top: 66px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 30;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.18s ease;
+        }
+        #turret-alert.visible { opacity: 1; }
+        .alert-pill {
+            background: rgba(127, 29, 29, 0.92);
+            border: 1px solid rgba(248, 113, 113, 0.8);
+            color: #fecaca;
+            font-family: var(--font-mono);
+            font-size: 11px;
+            font-weight: 700;
+            padding: 7px 14px;
+            border-radius: 10px;
+            box-shadow: 0 8px 24px rgba(220, 38, 38, 0.35);
+            letter-spacing: 0.04em;
+            white-space: nowrap;
+        }
+
+        /* Prompt d'interaction & Toast */
+        #interaction-prompt {
+            position: fixed;
+            bottom: 84px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 30;
+            pointer-events: none;
+            background: rgba(11, 15, 25, 0.9);
+            border: 1px solid var(--cyan);
+            color: var(--cyan);
+            font-family: var(--font-mono);
+            font-size: 11px;
+            font-weight: 700;
+            padding: 7px 14px;
+            border-radius: 9px;
+            box-shadow: 0 0 18px rgba(0, 229, 255, 0.25);
+            display: none;
+        }
+
+        #toast-msg {
+            position: fixed;
+            top: 108px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 35;
+            pointer-events: none;
+            background: rgba(15, 23, 42, 0.92);
+            border: 1px solid rgba(0, 229, 255, 0.45);
+            color: #e2e8f0;
+            font-family: var(--font-mono);
+            font-size: 11px;
+            padding: 6px 14px;
+            border-radius: 8px;
+            opacity: 0;
+            transition: opacity 0.22s ease;
+        }
+        #toast-msg.visible { opacity: 1; }
+
+        /* Barre Inférieure & Mini-Radar */
+        .bottom-bar {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .controls-strip {
+            padding: 8px 12px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+            font-family: var(--font-mono);
+            font-size: 11px;
+            color: #cbd5e1;
+        }
+        .kbd {
+            background: #1e293b;
+            border: 1px solid #475569;
+            color: #fff;
+            padding: 1px 5px;
+            border-radius: 4px;
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        .radar-card {
+            padding: 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+        #mini-radar {
+            width: 148px;
+            height: 148px;
+            border-radius: 8px;
+            background: #070a10;
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            display: block;
+        }
+        .radar-caption {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            font-family: var(--font-mono);
+            font-size: 9px;
+            color: var(--text-muted);
+        }
+
+        /* Étiquettes 3D Projetées (Blockout / LD) */
+        #spatial-labels-layer {
+            position: fixed;
+            inset: 0;
+            z-index: 10;
+            pointer-events: none;
+            overflow: hidden;
+        }
+        .spatial-tag {
+            position: absolute;
+            transform: translate(-50%, -50%);
+            background: rgba(9, 11, 16, 0.86);
+            border: 1px solid rgba(0, 229, 255, 0.55);
+            color: #f8fafc;
+            font-family: var(--font-mono);
+            font-size: 10px;
+            font-weight: 700;
+            padding: 3px 7px;
+            border-radius: 6px;
+            white-space: nowrap;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Boutons tactiles mobiles */
+        .mobile-touch-pad {
+            display: none;
+            gap: 6px;
+            pointer-events: auto;
+        }
+        .touch-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            background: var(--panel-bg);
+            border: 1px solid var(--panel-border);
+            color: var(--cyan);
+            font-family: var(--font-mono);
+            font-size: 10px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        @media (max-width: 960px) {
+            .controls-strip { display: none; }
+            .mobile-touch-pad { display: flex; }
+            .side-inspector { width: 255px; max-height: 48vh; }
+            #mini-radar { width: 112px; height: 112px; }
+        }
+        @media (max-width: 600px) {
+            .brand-sub { display: none; }
+            .side-inspector { width: 220px; font-size: 10px; }
+            .alert-pill { font-size: 9px; white-space: normal; text-align: center; max-width: 92vw; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Écran de chargement initial -->
+    <div id="boot-overlay">
+        <div class="spinner"></div>
+        <div style="font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.1em; color: #00e5ff; font-weight: 700;">
+            INITIALISATION MOTEUR 3D // AETHER CITADEL
+        </div>
+        <div id="boot-status" style="font-family: var(--font-mono); font-size: 11px; color: #94a3b8;">
+            Compilation des shaders PBR & génération des textures procédurales...
+        </div>
+    </div>
+
+    <!-- Conteneur Canvas WebGL 100vw x 100vh -->
+    <div id="viewport-container"></div>
+
+    <!-- Calque des annotations 3D projetées (Mode Blockout / LD) -->
+    <div id="spatial-labels-layer"></div>
+
+    <!-- Bannière Alerte Détection Raycast Tourelle -->
+    <div id="turret-alert">
+        <div class="alert-pill" id="turret-alert-text">
+            ⚠ LIGNE DE VUE TOURELLE — COUVREZ-VOUS [1.10m / 2.20m] OU PASSEZ PAR LE FLANK EST
+        </div>
+    </div>
+
+    <!-- Prompt d'interaction & Toast -->
+    <div id="interaction-prompt"></div>
+    <div id="toast-msg"></div>
+
+    <!-- Interface HUD Style Unreal Engine 5 -->
+    <div id="hud-layer">
+
+        <!-- BARRE SUPÉRIEURE -->
+        <div class="top-bar">
+            <div class="ue-panel brand-box">
+                <div class="brand-dot"></div>
+                <div>
+                    <div class="brand-title">AETHER CITADEL // VERTICAL SLICE</div>
+                    <div class="brand-sub">LEVEL DESIGN • ENVIRONMENT ART • MODULAR ASSETS</div>
+                </div>
+            </div>
+
+            <!-- Sélecteur Espace de Travail -->
+            <div class="ue-panel toolbar-group">
+                <button id="ws-level-btn" class="ue-btn active-cyan" onclick="switchWorkspace('level')">NIVEAU JOUABLE</button>
+                <button id="ws-studio-btn" class="ue-btn" onclick="switchWorkspace('studio')">STUDIO ASSETS [I]</button>
+            </div>
+
+            <!-- 5 Passes de Rendu Temps Réel -->
+            <div id="render-modes-bar" class="ue-panel toolbar-group">
+                <button id="rm-lit" class="ue-btn active-cyan" onclick="setRenderMode('lit')">[1] LIT PBR</button>
+                <button id="rm-blockout" class="ue-btn" onclick="setRenderMode('blockout')">[2] BLOCKOUT / LD</button>
+                <button id="rm-clay" class="ue-btn" onclick="setRenderMode('clay')">[3] CLAY / LIGHT</button>
+                <button id="rm-wireframe" class="ue-btn" onclick="setRenderMode('wireframe')">[4] WIREFRAME</button>
+                <button id="rm-uv" class="ue-btn" onclick="setRenderMode('uv')">[5] UV CHECKER</button>
+            </div>
+
+            <!-- Outils Recruteurs & Ambiance -->
+            <div class="ue-panel toolbar-group">
+                <button id="btn-mood" class="ue-btn" onclick="cycleLightingMood()">[L] GOLDEN HOUR</button>
+                <button id="btn-tour" class="ue-btn" onclick="toggleAutoTour()">[T] AUTO-TOUR</button>
+                <button id="btn-heatmap" class="ue-btn" onclick="toggleTelemetryTrail()">[P] HEATMAP</button>
+                <button id="btn-audio" class="ue-btn" onclick="toggleAudio()">[M] AUDIO OFF</button>
+                <button id="btn-hud" class="ue-btn" onclick="toggleHud()">[H] HUD</button>
+            </div>
+        </div>
+
+        <!-- ZONE CENTRALE : INSPECTEUR GAUCHE -->
+        <div class="middle-area">
+
+            <!-- VUE A : INSPECTEUR LEVEL DESIGN & TÉLÉMÉTRIE -->
+            <div id="level-inspector-panel" class="ue-panel side-inspector">
+                <div class="section-header">
+                    <span>OBJECTIFS VERTICAL SLICE</span>
+                    <span id="relay-counter" class="badge badge-amber">0 / 3 RELAIS</span>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">Porte Sanctuaire :</span>
+                    <span id="gate-status" class="badge badge-red">VERROUILLÉE</span>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">Visibilité Tourelle :</span>
+                    <span id="stealth-status" class="badge badge-green">OCCULTÉ (RAYCAST)</span>
+                </div>
+
+                <div class="section-header">
+                    <span>TÉLÉMÉTRIE JOUEUR (VANGUARD-04)</span>
+                    <span id="posture-badge" class="badge badge-cyan">1.80m</span>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">Coordonnées XYZ :</span>
+                    <span id="stat-xyz" class="metric-val">0.0, 0.0, -16.0</span>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">Secteur Actif :</span>
+                    <span id="stat-zone" class="metric-val">Z1 • ATRIUM</span>
+                </div>
+
+                <div class="section-header">
+                    <span>MÉTRIQUES & CALIBRATION LD</span>
+                    <span style="color: var(--text-muted);">512 px/m</span>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">Grille Modulaire :</span>
+                    <span class="metric-val">1.0m / 4.0m</span>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">Muret Couverture :</span>
+                    <span class="metric-val" style="color: var(--amber);">1.10m [C] / 2.20m</span>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">Saut Passerelle Est :</span>
+                    <span class="metric-val" style="color: var(--cyan);">3.20m Calibré</span>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">Marches Escalier :</span>
+                    <span class="metric-val">0.20m H × 0.40m G</span>
+                </div>
+
+                <div class="section-header">
+                    <span>ACCÈS RAPIDE ZONES (RECRUTEUR)</span>
+                </div>
+                <div class="zone-jump-grid">
+                    <button class="ue-btn" onclick="teleportToZone(0)">Z1: Atrium</button>
+                    <button class="ue-btn" onclick="teleportToZone(1)">Z2A: Bastion</button>
+                    <button class="ue-btn" onclick="teleportToZone(2)">Z2B: Flank +3.2m</button>
+                    <button class="ue-btn" onclick="teleportToZone(3)">Z3: Sanctuaire</button>
+                </div>
+            </div>
+
+            <!-- VUE B : STUDIO INSPECTEUR D'ASSETS 3D ISOLÉS -->
+            <div id="studio-inspector-panel" class="ue-panel side-inspector" style="display: none;">
+                <div class="section-header">
+                    <span>STUDIO ASSETS MODULAIRES</span>
+                    <span class="badge badge-cyan">8 ASSETS</span>
+                </div>
+
+                <div id="asset-selector-list" style="display: flex; flex-direction: column; gap: 4px;"></div>
+
+                <div class="section-header">
+                    <span>PASSES SHADER ASSET</span>
+                </div>
+                <div style="display: flex; flex-wrap: wrap; gap: 4px;">
+                    <button id="sp-pbr" class="ue-btn active-cyan" onclick="setStudioPass('pbr')">PBR</button>
+                    <button id="sp-albedo" class="ue-btn" onclick="setStudioPass('albedo')">ALBEDO</button>
+                    <button id="sp-normal" class="ue-btn" onclick="setStudioPass('normal')">NORMAL</button>
+                    <button id="sp-uv" class="ue-btn" onclick="setStudioPass('uv')">UV</button>
+                    <button id="sp-wire" class="ue-btn" onclick="setStudioPass('wire')">WIRE</button>
+                </div>
+
+                <div style="display: flex; gap: 5px;">
+                    <button id="btn-turntable" class="ue-btn active-cyan" style="flex: 1;" onclick="toggleTurntable()">ROTATION: ON</button>
+                    <button id="btn-scale-ref" class="ue-btn active-cyan" style="flex: 1;" onclick="toggleScaleRef()">ÉCHELLE 1.8m</button>
+                </div>
+
+                <div class="section-header">
+                    <span>FICHE TECHNIQUE PRODUCTION</span>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">Polycount :</span>
+                    <span id="meta-tris" class="metric-val" style="color: var(--cyan);">—</span>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">Grid Snap :</span>
+                    <span id="meta-grid" class="metric-val">—</span>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">Texel Density :</span>
+                    <span id="meta-td" class="metric-val" style="color: #34d399;">—</span>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">Collision :</span>
+                    <span id="meta-col" class="metric-val">—</span>
+                </div>
+                <div style="font-family: var(--font-mono); font-size: 10px; color: var(--text-muted); line-height: 1.45; background: rgba(15, 23, 42, 0.65); padding: 8px; border-radius: 8px; border: 1px solid rgba(148, 163, 184, 0.14);">
+                    <strong style="color: #e2e8f0;">Matériaux :</strong> <span id="meta-mats">—</span><br><br>
+                    <strong style="color: var(--cyan);">Intention LD/Art :</strong> <span id="meta-note">—</span>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- BARRE INFÉRIEURE : CONTRÔLES + MINI-RADAR TACTIQUE -->
+        <div class="bottom-bar">
+            <div id="controls-strip" class="ue-panel controls-strip">
+                <span><span class="kbd">ZQSD</span> / <span class="kbd">WASD</span> Marcher</span>
+                <span><span class="kbd">ESPACE</span> Saut ×2</span>
+                <span><span class="kbd">C</span> Accroupi (1.0m)</span>
+                <span><span class="kbd">SHIFT</span> Sprint</span>
+                <span><span class="kbd">E</span> Activer</span>
+                <span><span class="kbd">SOURIS</span> Orbite & Zoom</span>
+                <span><span class="kbd">1-5</span> Shaders</span>
+                <span><span class="kbd">I</span> Studio</span>
+            </div>
+
+            <!-- Commandes tactiles mobile -->
+            <div class="mobile-touch-pad">
+                <button class="touch-btn" id="touch-crouch" onclick="toggleCrouch()">[C]</button>
+                <button class="touch-btn" id="touch-jump" onclick="triggerJump()">SAUT</button>
+                <button class="touch-btn" onclick="interactNearestRelay()">[E]</button>
+            </div>
+
+            <!-- Mini-Radar Tactique Temps Réel -->
+            <div id="radar-container" class="ue-panel radar-card">
+                <canvas id="mini-radar" width="148" height="148"></canvas>
+                <div class="radar-caption">
+                    <span>RADAR TACTIQUE</span>
+                    <span id="radar-zone-label" style="color: var(--cyan);">Z1: ATRIUM</span>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- LOGIQUE APPLICATIVE COMPLETE & CHARGEMENT SECURISE DE THREE.JS        -->
+    <!-- ===================================================================== -->
+    <script>
+        let appBooted = false;
+
+        function bootApp() {
+            if (appBooted) return;
+            if (typeof window.THREE === 'undefined') {
+                loadFallbackThree();
+                return;
+            }
+            appBooted = true;
+            try {
+                initAetherCitadel();
+                const overlay = document.getElementById('boot-overlay');
+                if (overlay) overlay.classList.add('hidden');
+            } catch (err) {
+                console.error('Erreur initialisation Aether Citadel:', err);
+                const status = document.getElementById('boot-status');
+                if (status) {
+                    status.style.color = '#f87171';
+                    status.textContent = 'Erreur WebGL : ' + err.message;
+                }
+            }
+        }
+
+        function loadFallbackThree() {
+            if (document.getElementById('three-fallback-script')) return;
+            const status = document.getElementById('boot-status');
+            if (status) status.textContent = 'Chargement du moteur Three.js (serveur secondaire)...';
+            const script = document.createElement('script');
+            script.id = 'three-fallback-script';
+            script.src = 'https://unpkg.com/three@0.128.0/build/three.min.js';
+            script.onload = bootApp;
+            script.onerror = function() {
+                if (status) {
+                    status.style.color = '#f87171';
+                    status.textContent = 'Impossible de charger Three.js. Vérifiez votre connexion réseau.';
+                }
+            };
+            document.head.appendChild(script);
+        }
+
+        // =====================================================================
+        // APPLICATION PRINCIPALE : AETHER CITADEL // VERTICAL SLICE
+        // =====================================================================
+        function initAetherCitadel() {
+            const container = document.getElementById('viewport-container');
+
+            // 1. RENDERER, SCENE & CAMERAS
+            const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            renderer.toneMapping = THREE.ACESFilmicToneMapping;
+            renderer.toneMappingExposure = 1.12;
+            container.appendChild(renderer.domElement);
+
+            const scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x0c1322);
+            scene.fog = new THREE.FogExp2(0x101a2e, 0.0085);
+
+            const camera = new THREE.PerspectiveCamera(56, window.innerWidth / window.innerHeight, 0.15, 320);
+
+            // Groupes Principaux
+            const levelGroup = new THREE.Group();
+            const studioGroup = new THREE.Group();
+            studioGroup.visible = false;
+            scene.add(levelGroup);
+            scene.add(studioGroup);
+
+            // État Global
+            let workspaceMode = 'level'; // 'level' | 'studio'
+            let currentRenderMode = 'lit'; // 'lit' | 'blockout' | 'clay' | 'wireframe' | 'uv'
+            let currentStudioPass = 'pbr';
+            let lightingMoodIndex = 0;
+            let isAutoTour = false;
+            let autoTourTime = 0;
+            let showTelemetryTrail = false;
+            let hudHidden = false;
+            let turntableAutoRotate = true;
+            let showScaleRef = true;
+            let selectedStudioAssetIdx = 0;
+
+            // Caméra Orbite (NIVEAU & STUDIO)
+            let camYaw = Math.PI; // Regarde vers +Z depuis Z = -16
+            let camPitch = 0.24;
+            let camDist = 6.4;
+            let studioYaw = 0.65;
+            let studioPitch = 0.28;
+            let studioDist = 6.2;
+            let isDragging = false;
+            let lastPointerX = 0;
+            let lastPointerY = 0;
+
+            // Registres des matériaux et objets
+            const registeredMeshes = []; // { mesh, pbrMat, blockoutMat, clayMat, wireMat, uvMat }
+            const colliders = [];        // { minX, maxX, minY, maxY, minZ, maxZ, id }
+            const occluderMeshes = [];   // Meshes solides testés par THREE.Raycaster
+            const raycaster = new THREE.Raycaster();
+            const energyRelays = [];
+            let activatedRelays = 0;
+            let blastGateUnlocked = false;
+            let blastGateProgress = 0;
+            let blastDoorLeft = null;
+            let blastDoorRight = null;
+            let turretHead = null;
+            const turretLaserBeams = [];
+            const ldDebugRays = [];
+            const waterMeshes = [];
+            const monolithRings = [];
+            let monolithCore = null;
+            let monolithBeam = null;
+
+            // Calques Level Design
+            const ldPathsGroup = new THREE.Group();
+            const ldAnnotationsGroup = new THREE.Group();
+            ldPathsGroup.visible = false;
+            ldAnnotationsGroup.visible = false;
+            levelGroup.add(ldPathsGroup);
+            levelGroup.add(ldAnnotationsGroup);
+            const spatialTagsData = [];
+
+            // Heatmap / Trace de télémétrie 3D
+            const trailPoints = [];
+            let trailLine = null;
+            let lastTrailRecord = 0;
+
+            // 2. GENERATEURS DE TEXTURES PROCEDURALES 1024x1024
+            function createCanvasTexture(size, drawFn, repeatX = 1, repeatY = 1, isColor = true) {
+                const canvas = document.createElement('canvas');
+                canvas.width = size;
+                canvas.height = size;
+                const ctx = canvas.getContext('2d');
+                drawFn(ctx, size);
+                const tex = new THREE.CanvasTexture(canvas);
+                tex.wrapS = THREE.RepeatWrapping;
+                tex.wrapT = THREE.RepeatWrapping;
+                tex.repeat.set(repeatX, repeatY);
+                if (isColor) tex.encoding = THREE.sRGBEncoding;
+                tex.anisotropy = 4;
+                return tex;
+            }
+
+            // Texture Béton Brutaliste Nervuré
+            const concreteAlbedo = createCanvasTexture(512, (ctx, s) => {
+                ctx.fillStyle = '#5c6675';
+                ctx.fillRect(0, 0, s, s);
+                for (let y = 0; y < s; y += 32) {
+                    ctx.fillStyle = (y / 32) % 2 === 0 ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.08)';
+                    ctx.fillRect(0, y, s, 30);
+                    ctx.fillStyle = 'rgba(15,23,42,0.28)';
+                    ctx.fillRect(0, y + 30, s, 2);
+                }
+                for (let i = 0; i < 1800; i++) {
+                    const x = Math.random() * s;
+                    const y = Math.random() * s;
+                    ctx.fillStyle = Math.random() > 0.5 ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.06)';
+                    ctx.fillRect(x, y, 2, 2);
+                }
+            });
+
+            const concreteNormal = createCanvasTexture(512, (ctx, s) => {
+                ctx.fillStyle = 'rgb(128,128,255)';
+                ctx.fillRect(0, 0, s, s);
+                for (let y = 0; y < s; y += 32) {
+                    ctx.fillStyle = 'rgb(128,150,255)';
+                    ctx.fillRect(0, y, s, 2);
+                    ctx.fillStyle = 'rgb(128,104,255)';
+                    ctx.fillRect(0, y + 30, s, 2);
+                }
+            }, 1, 1, false);
+
+            // Texture Pierre Calcaire Taillée
+            const limestoneAlbedo = createCanvasTexture(512, (ctx, s) => {
+                ctx.fillStyle = '#cfd7e3';
+                ctx.fillRect(0, 0, s, s);
+                ctx.strokeStyle = 'rgba(71, 85, 105, 0.35)';
+                ctx.lineWidth = 3;
+                const step = s / 4;
+                for (let x = 0; x <= s; x += step) {
+                    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, s); ctx.stroke();
+                }
+                for (let y = 0; y <= s; y += step) {
+                    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(s, y); ctx.stroke();
+                }
+                for (let i = 0; i < 1200; i++) {
+                    ctx.fillStyle = 'rgba(100,116,139,0.05)';
+                    ctx.fillRect(Math.random() * s, Math.random() * s, 3, 3);
+                }
+            });
+
+            // Texture Métal Industriel Brossé
+            const metalAlbedo = createCanvasTexture(512, (ctx, s) => {
+                ctx.fillStyle = '#334155';
+                ctx.fillRect(0, 0, s, s);
+                ctx.strokeStyle = 'rgba(148,163,184,0.18)';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(8, 8, s - 16, s - 16);
+                for (let y = 0; y < s; y += 4) {
+                    ctx.fillStyle = 'rgba(255,255,255,0.025)';
+                    ctx.fillRect(0, y, s, 1);
+                }
+            });
+
+            // Texture Dev-Grid UE5 (Blockout / Level Design)
+            function makeDevGridTexture(baseHex, lineHex, label) {
+                return createCanvasTexture(512, (ctx, s) => {
+                    ctx.fillStyle = baseHex;
+                    ctx.fillRect(0, 0, s, s);
+                    ctx.strokeStyle = lineHex;
+                    ctx.lineWidth = 2;
+                    for (let i = 0; i <= 4; i++) {
+                        const p = (s / 4) * i;
+                        ctx.beginPath(); ctx.moveTo(p, 0); ctx.lineTo(p, s); ctx.stroke();
+                        ctx.beginPath(); ctx.moveTo(0, p); ctx.lineTo(s, p); ctx.stroke();
+                    }
+                    ctx.strokeStyle = 'rgba(255,255,255,0.55)';
+                    ctx.lineWidth = 4;
+                    ctx.strokeRect(2, 2, s - 4, s - 4);
+                    ctx.fillStyle = 'rgba(255,255,255,0.45)';
+                    ctx.font = 'bold 26px monospace';
+                    ctx.fillText(label || '1.0m GRID', 22, 42);
+                });
+            }
+
+            const devGridGrey = makeDevGridTexture('#475569', 'rgba(255,255,255,0.22)', 'STRUCT 1m');
+            const devGridAmber = makeDevGridTexture('#d97706', 'rgba(255,255,255,0.32)', 'GOLDEN PATH');
+            const devGridCyan = makeDevGridTexture('#0284c7', 'rgba(255,255,255,0.32)', 'FLANK / JUMP');
+
+            // Texture UV Checker 1024x1024 (Calibration 512 px/m)
+            const uvCheckerTex = createCanvasTexture(1024, (ctx, s) => {
+                const cells = 8;
+                const cellSize = s / cells;
+                const palette = ['#0f172a', '#00e5ff', '#1e293b', '#ffb703'];
+                for (let row = 0; row < cells; row++) {
+                    for (let col = 0; col < cells; col++) {
+                        const isAlt = (row + col) % 2 === 0;
+                        ctx.fillStyle = isAlt ? '#1e293b' : '#e2e8f0';
+                        ctx.fillRect(col * cellSize, row * cellSize, cellSize, cellSize);
+                        ctx.fillStyle = isAlt ? '#00e5ff' : '#0f172a';
+                        ctx.font = 'bold 20px monospace';
+                        ctx.fillText(`U${col}:V${row}`, col * cellSize + 12, row * cellSize + 30);
+                        // Flèche +V
+                        ctx.fillText('↑+V', col * cellSize + 12, row * cellSize + cellSize - 14);
+                    }
+                }
+                ctx.strokeStyle = '#ef4444';
+                ctx.lineWidth = 8;
+                ctx.strokeRect(4, 4, s - 8, s - 8);
+            });
+
+            // Matériaux partagés
+            const claySharedMat = new THREE.MeshStandardMaterial({ color: 0xd8dee9, roughness: 0.78, metalness: 0.05 });
+            const wireSharedMat = new THREE.MeshBasicMaterial({ color: 0x00e5ff, wireframe: true });
+
+            function registerMesh(mesh, opts = {}) {
+                const repX = opts.repX || 1;
+                const repY = opts.repY || 1;
+
+                let baseMap = concreteAlbedo;
+                let normalMap = concreteNormal;
+                let roughness = 0.72;
+                let metalness = 0.12;
+
+                if (opts.surface === 'limestone') {
+                    baseMap = limestoneAlbedo;
+                    roughness = 0.65;
+                    metalness = 0.05;
+                } else if (opts.surface === 'metal') {
+                    baseMap = metalAlbedo;
+                    roughness = 0.36;
+                    metalness = 0.72;
+                }
+
+                const clonedMap = baseMap.clone();
+                clonedMap.needsUpdate = true;
+                clonedMap.repeat.set(repX, repY);
+
+                const pbrMat = new THREE.MeshStandardMaterial({
+                    map: clonedMap,
+                    normalMap: normalMap,
+                    normalScale: new THREE.Vector2(0.45, 0.45),
+                    color: opts.tint || 0xffffff,
+                    roughness: opts.roughness !== undefined ? opts.roughness : roughness,
+                    metalness: opts.metalness !== undefined ? opts.metalness : metalness,
+                    emissive: opts.emissive || 0x000000,
+                    emissiveIntensity: opts.emissiveIntensity || 0
+                });
+
+                let devTex = devGridGrey;
+                if (opts.ldRole === 'golden') devTex = devGridAmber;
+                else if (opts.ldRole === 'flank') devTex = devGridCyan;
+
+                const devClone = devTex.clone();
+                devClone.needsUpdate = true;
+                devClone.repeat.set(repX, repY);
+                const blockoutMat = new THREE.MeshStandardMaterial({ map: devClone, roughness: 0.6, metalness: 0.1 });
+
+                const uvClone = uvCheckerTex.clone();
+                uvClone.needsUpdate = true;
+                uvClone.repeat.set(repX, repY);
+                const uvMat = new THREE.MeshStandardMaterial({ map: uvClone, roughness: 0.5, metalness: 0.1 });
+
+                mesh.material = pbrMat;
+                mesh.castShadow = true;
+                mesh.receiveShadow = true;
+
+                registeredMeshes.push({
+                    mesh,
+                    pbrMat,
+                    blockoutMat,
+                    clayMat: claySharedMat,
+                    wireMat: wireSharedMat,
+                    uvMat
+                });
+                return mesh;
+            }
+
+            // 3. ECLAIRAGE & PANORAMA ENVIRONNEMENTAL
+            const hemiLight = new THREE.HemisphereLight(0x93c5fd, 0x1e293b, 0.85);
+            scene.add(hemiLight);
+
+            const sunLight = new THREE.DirectionalLight(0xffedd5, 1.85);
+            sunLight.position.set(28, 46, -18);
+            sunLight.castShadow = true;
+            sunLight.shadow.mapSize.width = 2048;
+            sunLight.shadow.mapSize.height = 2048;
+            sunLight.shadow.camera.near = 5;
+            sunLight.shadow.camera.far = 130;
+            const dCam = 42;
+            sunLight.shadow.camera.left = -dCam;
+            sunLight.shadow.camera.right = dCam;
+            sunLight.shadow.camera.top = dCam;
+            sunLight.shadow.camera.bottom = -dCam;
+            sunLight.shadow.bias = -0.0005;
+            scene.add(sunLight);
+
+            const rimFillLight = new THREE.DirectionalLight(0x38bdf8, 0.55);
+            rimFillLight.position.set(-24, 18, 32);
+            scene.add(rimFillLight);
+
+            const LIGHTING_MOODS = [
+                {
+                    name: '[L] GOLDEN HOUR',
+                    bg: 0x131b2e,
+                    fog: 0x192338,
+                    sunColor: 0xffdfb8,
+                    sunIntensity: 1.9,
+                    hemiSky: 0x93c5fd,
+                    hemiGround: 0x262f40
+                },
+                {
+                    name: '[L] NORDIC OVERCAST',
+                    bg: 0x182230,
+                    fog: 0x1e293b,
+                    sunColor: 0xe0f2fe,
+                    sunIntensity: 1.45,
+                    hemiSky: 0xcbd5e1,
+                    hemiGround: 0x334155
+                },
+                {
+                    name: '[L] NOCTURNE RITUAL',
+                    bg: 0x060911,
+                    fog: 0x090d18,
+                    sunColor: 0x60a5fa,
+                    sunIntensity: 0.85,
+                    hemiSky: 0x1e3a8a,
+                    hemiGround: 0x090b10
+                }
+            ];
+
+            function cycleLightingMood() {
+                lightingMoodIndex = (lightingMoodIndex + 1) % LIGHTING_MOODS.length;
+                const m = LIGHTING_MOODS[lightingMoodIndex];
+                scene.background.setHex(m.bg);
+                scene.fog.color.setHex(m.fog);
+                sunLight.color.setHex(m.sunColor);
+                sunLight.intensity = m.sunIntensity;
+                hemiLight.color.setHex(m.hemiSky);
+                hemiLight.groundColor.setHex(m.hemiGround);
+                document.getElementById('btn-mood').textContent = m.name;
+                showToast('Ambiance : ' + m.name.replace('[L] ', ''));
+            }
+
+            // Panorama lointain (Montagnes brumeuses & Viaducs brutalistes)
+            function buildDistantVista() {
+                const vistaGroup = new THREE.Group();
+                const mountainMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.95, metalness: 0.05 });
+                const viaductMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.8, metalness: 0.2 });
+
+                for (let i = 0; i < 18; i++) {
+                    const angle = (i / 18) * Math.PI * 2;
+                    const dist = 78 + (i % 3) * 16;
+                    const h = 24 + (i % 4) * 11;
+                    const r = 18 + (i % 3) * 8;
+                    const cone = new THREE.Mesh(new THREE.ConeGeometry(r, h, 6), mountainMat);
+                    cone.position.set(Math.cos(angle) * dist, h * 0.45 - 6, Math.sin(angle) * dist);
+                    cone.rotation.y = i * 0.7;
+                    vistaGroup.add(cone);
+                }
+
+                // Viaducs brutalistes encadrant l'horizon Nord
+                [-46, 46].forEach(vx => {
+                    const deck = new THREE.Mesh(new THREE.BoxGeometry(6, 2.5, 110), viaductMat);
+                    deck.position.set(vx, 12, 10);
+                    vistaGroup.add(deck);
+                    for (let vz = -35; vz <= 55; vz += 18) {
+                        const pillar = new THREE.Mesh(new THREE.BoxGeometry(3.2, 26, 3.2), viaductMat);
+                        pillar.position.set(vx, -1, vz);
+                        vistaGroup.add(pillar);
+                    }
+                });
+
+                levelGroup.add(vistaGroup);
+            }
+
+            // 4. HELPERS ARCHITECTURAUX (GRILLE STRICTE 1.0m / 4.0m)
+            function addBlock(w, h, d, x, y, z, opts = {}, hasCollider = true, isOccluder = true, colliderId = '') {
+                const geo = new THREE.BoxGeometry(w, h, d);
+                const mesh = new THREE.Mesh(geo);
+                mesh.position.set(x, y, z);
+                registerMesh(mesh, {
+                    repX: Math.max(1, Math.round(w / 4)),
+                    repY: Math.max(1, Math.round(Math.max(h, d) / 4)),
+                    ...opts
+                });
+                levelGroup.add(mesh);
+
+                if (hasCollider) {
+                    colliders.push({
+                        minX: x - w / 2,
+                        maxX: x + w / 2,
+                        minY: y - h / 2,
+                        maxY: y + h / 2,
+                        minZ: z - d / 2,
+                        maxZ: z + d / 2,
+                        id: colliderId
+                    });
+                    if (isOccluder) {
+                        occluderMeshes.push(mesh);
+                    }
+                }
+                return mesh;
+            }
+
+            // Escalier modulaire à ciel ouvert (Zéro barre transversale !)
+            function addStaircase(width, xCenter, yStart, yEnd, zStart, zEnd, stepCount, opts = {}) {
+                const totalH = yEnd - yStart;
+                const totalZ = zEnd - zStart;
+                const stepH = totalH / stepCount;
+                const stepD = Math.abs(totalZ) / stepCount;
+                const dirZ = Math.sign(totalZ);
+
+                for (let i = 0; i < stepCount; i++) {
+                    const h = (i + 1) * stepH;
+                    const cz = zStart + dirZ * (i + 0.5) * stepD;
+                    const cy = yStart + h / 2;
+                    addBlock(width, h, stepD + 0.02, xCenter, cy, cz, {
+                        surface: 'limestone',
+                        ldRole: opts.ldRole || 'golden',
+                        tint: 0xd8e0ea,
+                        repX: 1,
+                        repY: 1
+                    }, true, true);
+                }
+            }
+
+            // 5. CONSTRUCTION DU NIVEAU MODULAIRE EN 3 ZONES
+            function buildCitadelLevel() {
+                buildDistantVista();
+
+                // Sol principal de l'arène (Z = -19 à +13, top Y = 0.0)
+                addBlock(28.0, 1.0, 32.0, 0, -0.5, -3.0, {
+                    surface: 'limestone', ldRole: 'golden', tint: 0xcbd5e1, repX: 7, repY: 8
+                });
+
+                // Murs d'enceinte périphériques (Z = -19.5 à +33.5)
+                addBlock(1.0, 10.0, 53.0, -14.5, 5.0, 7.0, { surface: 'concrete', ldRole: 'wall', tint: 0x525d6e });
+                addBlock(1.0, 10.0, 53.0, 14.5, 5.0, 7.0, { surface: 'concrete', ldRole: 'wall', tint: 0x525d6e });
+                addBlock(30.0, 10.0, 1.0, 0, 5.0, -19.5, { surface: 'concrete', ldRole: 'wall', tint: 0x525d6e });
+                addBlock(30.0, 14.0, 1.0, 0, 7.0, 33.5, { surface: 'concrete', ldRole: 'wall', tint: 0x475569 });
+
+                // -------------------------------------------------------------
+                // ZONE 1 : ATRIUM D'INSERTION (Z = -18 à Z = -6)
+                // -------------------------------------------------------------
+                // Canaux d'eau réfléchissants symétriques (X = -6.5 et +6.5, Z = -16.5 à -8.0)
+                const waterMat = new THREE.MeshStandardMaterial({
+                    color: 0x0284c7,
+                    emissive: 0x0369a1,
+                    emissiveIntensity: 0.35,
+                    roughness: 0.08,
+                    metalness: 0.85
+                });
+                [-6.5, 6.5].forEach(wx => {
+                    const water = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.06, 8.5), waterMat);
+                    water.position.set(wx, 0.03, -12.25);
+                    water.receiveShadow = true;
+                    levelGroup.add(water);
+                    waterMeshes.push(water);
+
+                    // Bordures basses franchissables (0.08m)
+                    addBlock(0.25, 0.08, 8.7, wx - 1.2, 0.04, -12.25, { surface: 'metal', tint: 0x334155 }, false, false);
+                    addBlock(0.25, 0.08, 8.7, wx + 1.2, 0.04, -12.25, { surface: 'metal', tint: 0x334155 }, false, false);
+                });
+
+                // Colonnades porteuses de l'Atrium (X = -9.5 et +9.5)
+                [-16.0, -12.0, -8.0].forEach(cz => {
+                    [-9.5, 9.5].forEach(cx => {
+                        addBlock(1.3, 5.6, 1.3, cx, 2.8, cz, { surface: 'concrete', ldRole: 'wall', tint: 0x64748b });
+                        addBlock(1.6, 0.4, 1.6, cx, 0.2, cz, { surface: 'metal', ldRole: 'wall', tint: 0x1e293b });
+                    });
+                });
+                // Linteaux supérieurs reliant les colonnades
+                addBlock(1.6, 0.8, 11.0, -9.5, 6.0, -12.0, { surface: 'concrete', ldRole: 'wall', tint: 0x475569 });
+                addBlock(1.6, 0.8, 11.0, 9.5, 6.0, -12.0, { surface: 'concrete', ldRole: 'wall', tint: 0x475569 });
+
+                // Arche Monumentale de Cadrage à Z = -6.0 (Ouverture centrale 8.6m vers le Monolithe Weenie)
+                addBlock(1.8, 6.4, 2.0, -5.2, 3.2, -6.0, { surface: 'limestone', ldRole: 'wall', tint: 0xdce3ec });
+                addBlock(1.8, 6.4, 2.0, 5.2, 3.2, -6.0, { surface: 'limestone', ldRole: 'wall', tint: 0xdce3ec });
+                addBlock(13.0, 1.4, 2.2, 0, 7.1, -6.0, { surface: 'metal', ldRole: 'wall', tint: 0x1e293b });
+                // Liseré lumineux cyan soulignant l'arche de cadrage
+                addBlock(8.6, 0.14, 0.18, 0, 6.35, -6.95, {
+                    surface: 'metal', tint: 0x00e5ff, emissive: 0x00e5ff, emissiveIntensity: 0.9
+                }, false, false);
+
+                // Socle Ouest pour Relais #1
+                addBlock(2.4, 0.22, 2.4, -10.5, 0.11, -11.0, { surface: 'metal', ldRole: 'golden', tint: 0x334155 });
+
+                // -------------------------------------------------------------
+                // ZONE 2 : BASTION BIFURQUÉ (Z = -6 à Z = +12)
+                // -------------------------------------------------------------
+                // A) VOIE BASSE (GOLDEN PATH) : Couvertures 1.10m (Ambre) et 2.20m (Pleine hauteur)
+                const halfCovers = [
+                    { x: -2.4, z: -1.5, w: 3.2 },
+                    { x: 2.4, z: 3.5, w: 3.2 },
+                    { x: -2.2, z: 7.5, w: 3.0 }
+                ];
+                halfCovers.forEach(c => {
+                    // Corps en béton 1.02m + bandeau supérieur ambre 0.08m = 1.10m exact
+                    addBlock(c.w, 1.02, 0.85, c.x, 0.51, c.z, { surface: 'concrete', ldRole: 'golden', tint: 0x525d6e });
+                    addBlock(c.w + 0.04, 0.08, 0.89, c.x, 1.06, c.z, {
+                        surface: 'metal', ldRole: 'golden', tint: 0xffb703, emissive: 0xffb703, emissiveIntensity: 0.35
+                    }, false, false);
+                });
+
+                // Couvertures lourdes 2.20m (occlusion totale même debout)
+                const fullCovers = [
+                    { x: -5.8, z: 2.0, w: 2.6 },
+                    { x: 5.6, z: 6.5, w: 2.6 }
+                ];
+                fullCovers.forEach(fc => {
+                    addBlock(fc.w, 2.20, 0.90, fc.x, 1.10, fc.z, { surface: 'concrete', ldRole: 'golden', tint: 0x64748b });
+                    addBlock(fc.w + 0.04, 0.10, 0.94, fc.x, 2.15, fc.z, {
+                        surface: 'metal', tint: 0x00e5ff, emissive: 0x00e5ff, emissiveIntensity: 0.3
+                    }, false, false);
+                });
+
+                // Tourelle Sentinelle Centrale à (0, 0, +11.0) balayant la Zone 2 (-Z)
+                addBlock(1.8, 1.50, 1.8, 0, 0.75, 11.0, { surface: 'metal', ldRole: 'wall', tint: 0x1e293b });
+                turretHead = new THREE.Group();
+                turretHead.position.set(0, 1.85, 11.0);
+
+                const turretBody = new THREE.Mesh(
+                    new THREE.BoxGeometry(0.95, 0.54, 1.15),
+                    new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.8, roughness: 0.25 })
+                );
+                turretHead.add(turretBody);
+
+                // Optique orientée vers +Z local (on tournera turretHead autour de Math.PI pour viser -Z)
+                const turretOptic = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.14, 0.14, 0.22, 16),
+                    new THREE.MeshBasicMaterial({ color: 0xef4444 })
+                );
+                turretOptic.rotation.x = Math.PI / 2;
+                turretOptic.position.set(0, 0, 0.60);
+                turretHead.add(turretOptic);
+
+                // 7 faisceaux laser dont la longueur s'adapte en temps réel via Raycaster
+                const laserMat = new THREE.MeshBasicMaterial({
+                    color: 0xef4444,
+                    transparent: true,
+                    opacity: 0.44,
+                    depthWrite: false
+                });
+                for (let b = -3; b <= 3; b++) {
+                    const bGeo = new THREE.CylinderGeometry(0.022, 0.042, 1, 8);
+                    bGeo.rotateX(Math.PI / 2);
+                    bGeo.translate(0, 0, 0.5);
+                    const beam = new THREE.Mesh(bGeo, laserMat);
+                    beam.position.set(0, -0.04, 0.58);
+                    beam.userData.yawOffset = b * 0.056;
+                    turretHead.add(beam);
+                    turretLaserBeams.push(beam);
+                }
+                levelGroup.add(turretHead);
+
+                // B) VOIE HAUTE : PASSERELLE FLANK EST (X = +9.8 à +13.2, Y = +3.20m)
+                // 1. Escalier Est : Z = -5.4 (Y = 0.0) -> Z = +1.0 (Y = +3.20m), 16 marches de 0.20m x 0.40m
+                // Entrée et sortie 100% libres ! Garde-corps UNIQUEMENT sur le bord extérieur X = +9.7
+                addStaircase(3.4, 11.5, 0.0, 3.20, -5.4, 1.0, 16, { ldRole: 'flank' });
+                for (let s = 0; s < 16; s++) {
+                    const stepTopY = (s + 1) * 0.20;
+                    const stepCenterZ = -5.4 + (s + 0.5) * 0.40;
+                    addBlock(0.14, 1.02, 0.42, 9.73, stepTopY + 0.51, stepCenterZ, {
+                        surface: 'metal', ldRole: 'flank', tint: 0x475569
+                    }, true, true);
+                }
+
+                // 2. Passerelle Sud Suspendue (Z = +1.0 à +4.2, Y = +3.20m)
+                addBlock(3.4, 0.4, 3.2, 11.5, 3.0, 2.6, { surface: 'metal', ldRole: 'flank', tint: 0x334155 });
+                [1.4, 3.8].forEach(bz => {
+                    addBlock(3.0, 0.55, 0.45, 11.5, 2.52, bz, { surface: 'metal', ldRole: 'wall', tint: 0x1e293b });
+                });
+                // Garde-corps bord vide (X = +9.73) & Balise cyan de saut (Z = +4.1)
+                addBlock(0.14, 1.02, 3.1, 9.73, 3.71, 2.6, { surface: 'metal', ldRole: 'flank', tint: 0x475569 });
+                addBlock(3.2, 0.08, 0.24, 11.5, 3.22, 4.08, {
+                    surface: 'metal', tint: 0x00e5ff, emissive: 0x00e5ff, emissiveIntensity: 0.95
+                }, false, false);
+
+                // ---> SAUT CALIBRÉ DE 3.20m ENTRE Z = +4.20 ET Z = +7.40 <---
+
+                // 3. Passerelle Overwatch Nord (Z = +7.4 à +13.6, Y = +3.20m)
+                addBlock(3.4, 0.4, 6.2, 11.5, 3.0, 10.5, { surface: 'metal', ldRole: 'flank', tint: 0x334155 });
+                [7.9, 10.5, 13.1].forEach(bz => {
+                    addBlock(3.0, 0.55, 0.45, 11.5, 2.52, bz, { surface: 'metal', ldRole: 'wall', tint: 0x1e293b });
+                });
+                addBlock(0.14, 1.02, 6.1, 9.73, 3.71, 10.5, { surface: 'metal', ldRole: 'flank', tint: 0x475569 });
+                // Balise cyan de réception (Z = +7.52)
+                addBlock(3.2, 0.08, 0.24, 11.5, 3.22, 7.52, {
+                    surface: 'metal', tint: 0x00e5ff, emissive: 0x00e5ff, emissiveIntensity: 0.95
+                }, false, false);
+
+                // Raccordement flush de la Passerelle Overwatch vers la Terrasse du Sanctuaire (Z = +13.6 à +18.4, Y = +3.20m)
+                addBlock(4.2, 3.20, 4.8, 11.9, 1.60, 16.0, { surface: 'concrete', ldRole: 'flank', tint: 0x475569 });
+                addBlock(0.14, 1.02, 4.8, 9.73, 3.71, 16.0, { surface: 'metal', ldRole: 'flank', tint: 0x475569 });
+
+                // -------------------------------------------------------------
+                // ZONE 3 : ESCALIER MONUMENTAL & SANCTUAIRE (Z = +12 à +33)
+                // -------------------------------------------------------------
+                // Grand Escalier Central (X = -5.0 à +5.0, Z = +12.0 -> +18.4, 16 marches libres)
+                addStaircase(10.0, 0, 0.0, 3.20, 12.0, 18.4, 16, { ldRole: 'golden' });
+                // Limons monumentaux latéraux (X = -5.7 & +5.7, ne bloquant jamais les marches)
+                addBlock(1.4, 3.8, 6.6, -5.7, 1.9, 15.2, { surface: 'limestone', ldRole: 'wall', tint: 0xdce3ec });
+                addBlock(1.4, 3.8, 6.6, 5.7, 1.9, 15.2, { surface: 'limestone', ldRole: 'wall', tint: 0xdce3ec });
+
+                // Terrasse Principale du Sanctuaire (X = -14.0 à +14.0, Z = +18.4 à +33.0, top Y = +3.20m)
+                addBlock(28.0, 3.20, 14.6, 0, 1.60, 25.7, {
+                    surface: 'limestone', ldRole: 'golden', tint: 0xd8e0ea, repX: 7, repY: 4
+                });
+
+                // Mur Bulkhead de la Porte Blindée à Z = +21.5 (ouverture centrale de 7.2m)
+                addBlock(10.4, 9.8, 1.8, -8.8, 8.1, 21.5, { surface: 'concrete', ldRole: 'wall', tint: 0x5c6675 });
+                addBlock(10.4, 9.8, 1.8, 8.8, 8.1, 21.5, { surface: 'concrete', ldRole: 'wall', tint: 0x5c6675 });
+                addBlock(28.0, 3.6, 2.0, 0, 11.2, 21.5, { surface: 'metal', ldRole: 'wall', tint: 0x1e293b });
+
+                // Twin Armored Sanctuary Blast Doors (Z = +21.5, Y = 3.20m à 9.40m)
+                blastDoorLeft = addBlock(3.6, 6.2, 0.95, -1.8, 6.3, 21.5, {
+                    surface: 'metal', ldRole: 'wall', tint: 0x334155, emissive: 0xffb703, emissiveIntensity: 0.45
+                }, true, true, 'blast-door');
+
+                blastDoorRight = addBlock(3.6, 6.2, 0.95, 1.8, 6.3, 21.5, {
+                    surface: 'metal', ldRole: 'wall', tint: 0x334155, emissive: 0xffb703, emissiveIntensity: 0.45
+                }, true, true, 'blast-door');
+
+                // Chambre Intérieure du Noyau & Monolithe Aether (Z = +28.5, Y = +3.20m)
+                buildAetherMonolith(new THREE.Vector3(0, 3.20, 28.5), levelGroup);
+
+                // -------------------------------------------------------------
+                // LES 3 RELAIS ÉNERGÉTIQUES
+                // -------------------------------------------------------------
+                const relayConfigs = [
+                    { pos: new THREE.Vector3(-10.5, 0.22, -11.0), label: 'RELAIS 01 // ATRIUM OUEST' },
+                    { pos: new THREE.Vector3(11.5, 3.20, 10.8), label: 'RELAIS 02 // PASSERELLE OVERWATCH' },
+                    { pos: new THREE.Vector3(-10.5, 3.20, 19.6), label: 'RELAIS 03 // TERRASSE SANCTUAIRE' }
+                ];
+
+                relayConfigs.forEach((cfg, idx) => {
+                    const g = new THREE.Group();
+                    g.position.copy(cfg.pos);
+
+                    const base = new THREE.Mesh(
+                        new THREE.CylinderGeometry(0.75, 0.95, 0.35, 8),
+                        new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.75, roughness: 0.3 })
+                    );
+                    base.position.y = 0.175;
+                    base.castShadow = true;
+                    g.add(base);
+
+                    const crystalMat = new THREE.MeshStandardMaterial({
+                        color: 0xffb703,
+                        emissive: 0xffb703,
+                        emissiveIntensity: 1.1,
+                        roughness: 0.2
+                    });
+                    const crystal = new THREE.Mesh(new THREE.OctahedronGeometry(0.42, 0), crystalMat);
+                    crystal.position.y = 1.35;
+                    crystal.castShadow = true;
+                    g.add(crystal);
+
+                    const ringMat = new THREE.MeshBasicMaterial({ color: 0xffb703 });
+                    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.68, 0.04, 10, 28), ringMat);
+                    ring.rotation.x = Math.PI / 2;
+                    ring.position.y = 1.35;
+                    g.add(ring);
+
+                    levelGroup.add(g);
+                    energyRelays.push({
+                        index: idx,
+                        group: g,
+                        crystal,
+                        ring,
+                        label: cfg.label,
+                        activated: false
+                    });
+                });
+            }
+
+            // Monolithe Aether (Landmark / Weenie visible dès le spawn)
+            function buildAetherMonolith(origin, parentGroup) {
+                const mGroup = new THREE.Group();
+                mGroup.position.copy(origin);
+
+                // Socle étagé
+                const plinth = new THREE.Mesh(
+                    new THREE.BoxGeometry(5.2, 0.6, 5.2),
+                    new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.7, roughness: 0.3 })
+                );
+                plinth.position.y = 0.3;
+                plinth.castShadow = true;
+                plinth.receiveShadow = true;
+                mGroup.add(plinth);
+
+                // 4 Piliers obélisques encadrant le noyau
+                const pillarMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.65, roughness: 0.35 });
+                [[-1.6, -1.6], [1.6, -1.6], [-1.6, 1.6], [1.6, 1.6]].forEach(([px, pz]) => {
+                    const p = new THREE.Mesh(new THREE.BoxGeometry(0.75, 11.5, 0.75), pillarMat);
+                    p.position.set(px, 6.2, pz);
+                    p.castShadow = true;
+                    mGroup.add(p);
+                });
+
+                // Cristal Noyau flottant
+                const core = new THREE.Mesh(
+                    new THREE.OctahedronGeometry(1.25, 0),
+                    new THREE.MeshStandardMaterial({
+                        color: 0x00e5ff,
+                        emissive: 0x00e5ff,
+                        emissiveIntensity: 1.35,
+                        roughness: 0.15
+                    })
+                );
+                core.position.y = 6.8;
+                mGroup.add(core);
+
+                // Anneaux gyroscopiques
+                const rings = [];
+                [2.1, 2.75].forEach((rad, i) => {
+                    const r = new THREE.Mesh(
+                        new THREE.TorusGeometry(rad, 0.07, 12, 48),
+                        new THREE.MeshStandardMaterial({
+                            color: i === 0 ? 0x00e5ff : 0xffb703,
+                            emissive: i === 0 ? 0x00e5ff : 0xffb703,
+                            emissiveIntensity: 0.8
+                        })
+                    );
+                    r.position.y = 6.8;
+                    mGroup.add(r);
+                    rings.push(r);
+                });
+
+                // Faisceau vertical céleste (Weenie beacon)
+                const beam = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.28, 0.55, 36, 16, 1, true),
+                    new THREE.MeshBasicMaterial({
+                        color: 0x00e5ff,
+                        transparent: true,
+                        opacity: 0.18,
+                        side: THREE.DoubleSide,
+                        depthWrite: false
+                    })
+                );
+                beam.position.y = 18.5;
+                mGroup.add(beam);
+
+                parentGroup.add(mGroup);
+                if (parentGroup === levelGroup) {
+                    monolithCore = core;
+                    monolithRings.push(...rings);
+                    monolithBeam = beam;
+                }
+                return mGroup;
+            }
+
+            // 6. CALQUES D'ANALYSE LEVEL DESIGN (MODE [2] BLOCKOUT / LD)
+            function buildLevelDesignAnnotations() {
+                // Spline Golden Path (Ambre) : Atrium -> Low Road Covers -> Escalier Central -> Sanctuaire
+                const goldenPts = [
+                    new THREE.Vector3(0, 0.25, -16.0),
+                    new THREE.Vector3(0, 0.25, -6.0),
+                    new THREE.Vector3(-2.4, 0.25, -1.5),
+                    new THREE.Vector3(2.4, 0.25, 3.5),
+                    new THREE.Vector3(-2.2, 0.25, 7.5),
+                    new THREE.Vector3(0, 0.25, 12.0),
+                    new THREE.Vector3(0, 3.45, 18.4),
+                    new THREE.Vector3(0, 3.45, 24.5)
+                ];
+                ldPathsGroup.add(new THREE.Mesh(
+                    new THREE.TubeGeometry(new THREE.CatmullRomCurve3(goldenPts), 64, 0.09, 8, false),
+                    new THREE.MeshBasicMaterial({ color: 0xffb703 })
+                ));
+
+                // Spline Flank Path (Cyan) : Atrium -> Escalier Est -> Passerelle -> Saut 3.20m -> Overwatch
+                const flankPts = [
+                    new THREE.Vector3(3.5, 0.25, -8.5),
+                    new THREE.Vector3(11.5, 0.25, -5.4),
+                    new THREE.Vector3(11.5, 3.45, 1.0),
+                    new THREE.Vector3(11.5, 3.45, 4.2),
+                    new THREE.Vector3(11.5, 4.45, 5.8), // Sommet de saut 3.20m
+                    new THREE.Vector3(11.5, 3.45, 7.4),
+                    new THREE.Vector3(11.5, 3.45, 13.6),
+                    new THREE.Vector3(11.5, 3.45, 18.5),
+                    new THREE.Vector3(4.5, 3.45, 20.5)
+                ];
+                ldPathsGroup.add(new THREE.Mesh(
+                    new THREE.TubeGeometry(new THREE.CatmullRomCurve3(flankPts), 68, 0.09, 8, false),
+                    new THREE.MeshBasicMaterial({ color: 0x00e5ff })
+                ));
+
+                // Sightline principale Spawn -> Arche -> Monolithe Weenie
+                const sightGeo = new THREE.BufferGeometry().setFromPoints([
+                    new THREE.Vector3(0, 1.75, -16.0),
+                    new THREE.Vector3(0, 10.0, 28.5)
+                ]);
+                ldAnnotationsGroup.add(new THREE.Line(sightGeo, new THREE.LineBasicMaterial({ color: 0x00e5ff })));
+
+                // Arc de saut 3.20m
+                const jumpCurve = new THREE.CatmullRomCurve3([
+                    new THREE.Vector3(11.5, 3.26, 4.2),
+                    new THREE.Vector3(11.5, 4.55, 5.8),
+                    new THREE.Vector3(11.5, 3.26, 7.4)
+                ]);
+                ldAnnotationsGroup.add(new THREE.Mesh(
+                    new THREE.TubeGeometry(jumpCurve, 20, 0.07, 8, false),
+                    new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
+                ));
+
+                // 3 Lignes de visée Raycaster 3D Debug (Tourelle -> Pieds / Torse / Tête)
+                for (let i = 0; i < 3; i++) {
+                    const g = new THREE.BufferGeometry().setFromPoints([
+                        new THREE.Vector3(0, 1.85, 11.0),
+                        new THREE.Vector3(0, 1.0, 0.0)
+                    ]);
+                    const line = new THREE.Line(g, new THREE.LineBasicMaterial({ color: 0x10b981 }));
+                    ldAnnotationsGroup.add(line);
+                    ldDebugRays.push(line);
+                }
+
+                // Étiquettes 3D projetées
+                spatialTagsData.push(
+                    { pos: new THREE.Vector3(0, 7.8, -6.0), text: 'FRAMING ARCH // WEENIE SIGHTLINE' },
+                    { pos: new THREE.Vector3(-2.4, 1.65, -1.5), text: 'COVER 1.10m [ACCROUPI C]' },
+                    { pos: new THREE.Vector3(-5.8, 2.75, 2.0), text: 'COVER 2.20m [FULL OCCLUSION]' },
+                    { pos: new THREE.Vector3(11.5, 4.9, 5.8), text: 'JUMP GAP: 3.20m [CALIBRATED]' },
+                    { pos: new THREE.Vector3(11.5, 5.2, 10.8), text: 'OVERWATCH FLANK [+3.20m]' },
+                    { pos: new THREE.Vector3(0, 10.1, 21.5), text: 'SANCTUM BLAST DOORS [3 RELAIS]' }
+                );
+
+                const tagsLayer = document.getElementById('spatial-labels-layer');
+                spatialTagsData.forEach(item => {
+                    const el = document.createElement('div');
+                    el.className = 'spatial-tag';
+                    el.textContent = item.text;
+                    el.style.display = 'none';
+                    tagsLayer.appendChild(el);
+                    item.el = el;
+                });
+            }
+
+            // 7. PERSONNAGE ARTICULE "VANGUARD-04" (1.80m DEBOUT / 1.00m ACCROUPI)
+            const player = {
+                root: new THREE.Group(),
+                upperBody: new THREE.Group(),
+                leftLeg: null,
+                rightLeg: null,
+                leftArm: null,
+                rightArm: null,
+                jetFlameL: null,
+                jetFlameR: null,
+                pos: new THREE.Vector3(0, 0.0, -16.0),
+                vel: new THREE.Vector3(0, 0, 0),
+                radius: 0.35,
+                standingHeight: 1.80,
+                crouchHeight: 1.00,
+                height: 1.80,
+                isCrouching: false,
+                stepHeight: 0.36, // Franchit aisément les marches de 0.20m
+                baseSpeed: 8.2,
+                crouchMult: 0.56,
+                sprintMult: 1.48,
+                jumpVel: 10.8,
+                gravity: -26.0,
+                grounded: false,
+                jumpsRemaining: 2,
+                walkCycle: 0
+            };
+
+            function buildVanguardCharacter(targetGroup, isStudio = false) {
+                const root = isStudio ? new THREE.Group() : player.root;
+                const upper = isStudio ? new THREE.Group() : player.upperBody;
+
+                const suitMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.6, roughness: 0.32 });
+                const armorMat = new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.5, roughness: 0.42 });
+                const visorMat = new THREE.MeshStandardMaterial({ color: 0x00e5ff, emissive: 0x00e5ff, emissiveIntensity: 1.2 });
+                const flameMat = new THREE.MeshBasicMaterial({ color: 0xffb703, transparent: true, opacity: isStudio ? 0.65 : 0.0 });
+
+                const legGeo = new THREE.BoxGeometry(0.16, 0.78, 0.20);
+                const lLeg = new THREE.Mesh(legGeo, armorMat);
+                lLeg.position.set(-0.13, 0.41, 0);
+                lLeg.castShadow = true;
+                root.add(lLeg);
+
+                const rLeg = new THREE.Mesh(legGeo, armorMat);
+                rLeg.position.set(0.13, 0.41, 0);
+                rLeg.castShadow = true;
+                root.add(rLeg);
+
+                const torso = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.58, 0.28), suitMat);
+                torso.position.y = 1.12;
+                torso.castShadow = true;
+                upper.add(torso);
+
+                const armGeo = new THREE.BoxGeometry(0.13, 0.52, 0.15);
+                const lArm = new THREE.Mesh(armGeo, armorMat);
+                lArm.position.set(-0.33, 1.12, 0);
+                lArm.castShadow = true;
+                upper.add(lArm);
+
+                const rArm = new THREE.Mesh(armGeo, armorMat);
+                rArm.position.set(0.33, 1.12, 0);
+                rArm.castShadow = true;
+                upper.add(rArm);
+
+                const helmet = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.34, 0.34), suitMat);
+                helmet.position.y = 1.63;
+                helmet.castShadow = true;
+                upper.add(helmet);
+
+                const visor = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.09, 0.04), visorMat);
+                visor.position.set(0, 1.64, -0.16);
+                upper.add(visor);
+
+                const jetpack = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.42, 0.16), armorMat);
+                jetpack.position.set(0, 1.15, 0.20);
+                upper.add(jetpack);
+
+                const fGeo = new THREE.ConeGeometry(0.065, 0.40, 10);
+                fGeo.rotateX(Math.PI);
+                const fL = new THREE.Mesh(fGeo, flameMat);
+                fL.position.set(-0.09, 0.72, 0.20);
+                upper.add(fL);
+
+                const fR = new THREE.Mesh(fGeo, flameMat);
+                fR.position.set(0.09, 0.72, 0.20);
+                upper.add(fR);
+
+                root.add(upper);
+                targetGroup.add(root);
+
+                if (!isStudio) {
+                    player.leftLeg = lLeg;
+                    player.rightLeg = rLeg;
+                    player.leftArm = lArm;
+                    player.rightArm = rArm;
+                    player.jetFlameL = fL;
+                    player.jetFlameR = fR;
+                    root.position.copy(player.pos);
+                }
+                return root;
+            }
+
+            // 8. STUDIO INSPECTEUR D'ASSETS 3D ISOLÉS (8 ASSETS MODULAIRES)
+            const STUDIO_ASSETS_DATA = [
+                {
+                    id: 'monolith',
+                    name: '01. Monolithe Aether (Weenie)',
+                    tris: '3,420 Tris',
+                    grid: '5.2m × 12.0m × 5.2m (Snap 1.0m)',
+                    td: '512 px/m (Trim 2K)',
+                    col: 'Convex Hull + Capsule',
+                    mats: 'Anodized_Alloy, Cyan_Core_Emissive, Amber_Gyro',
+                    zoom: 12.5,
+                    note: 'Point de repère vertical majeur (Weenie) visible dès l\'insertion pour orienter naturellement le joueur.'
+                },
+                {
+                    id: 'arch',
+                    name: '02. Arche Monumentale (8.0m)',
+                    tris: '1,680 Tris',
+                    grid: '12.2m × 7.8m × 2.0m (Snap 1.0m)',
+                    td: '512 px/m',
+                    col: '3 × Box AABB (Passage 8.6m)',
+                    mats: 'Carved_Limestone, Dark_Steel, Cyan_Trim',
+                    zoom: 10.5,
+                    note: 'Cadre la ligne de vue principale entre l\'Atrium et le Bastion tout en délimitant les zones.'
+                },
+                {
+                    id: 'halfcover',
+                    name: '03. Muret Tactique 1.10m',
+                    tris: '460 Tris',
+                    grid: '3.2m × 1.10m × 0.85m',
+                    td: '512 px/m',
+                    col: 'Box AABB (1.10m)',
+                    mats: 'Ribbed_Concrete, Amber_Hazard_Cap',
+                    zoom: 4.5,
+                    note: 'Couverture basse calibrée : protège le joueur accroupi (1.00m) tout en exposant sa tête debout (1.80m).'
+                },
+                {
+                    id: 'fullcover',
+                    name: '04. Couverture Lourde 2.20m',
+                    tris: '580 Tris',
+                    grid: '2.6m × 2.20m × 0.90m',
+                    td: '512 px/m',
+                    col: 'Box AABB (2.20m)',
+                    mats: 'Ribbed_Concrete, Cyan_Beacon_Strip',
+                    zoom: 5.0,
+                    note: 'Bouclier architectural offrant une occlusion complète des rayons de détection de la tourelle.'
+                },
+                {
+                    id: 'stairs',
+                    name: '05. Volée d\'Escalier Modulaire',
+                    tris: '1,240 Tris',
+                    grid: '3.4m × 3.20m × 6.4m (16 Marches)',
+                    td: '512 px/m',
+                    col: 'Stepped AABB (0.20m × 0.40m)',
+                    mats: 'Carved_Limestone, Steel_Handrail',
+                    zoom: 7.8,
+                    note: 'Marches normalisées (20cm hauteur, 40cm giron) avec garde-corps latéral extérieur uniquement.'
+                },
+                {
+                    id: 'relay',
+                    name: '06. Relais Énergétique',
+                    tris: '1,360 Tris',
+                    grid: '1.9m × 2.0m × 1.9m',
+                    td: '512 px/m',
+                    col: 'Cylinder + Trigger Sphere',
+                    mats: 'Dark_Alloy, Crystal_Emissive (Amber/Cyan)',
+                    zoom: 4.2,
+                    note: 'Objectif interactif guidant la progression : bascule de l\'ambre au cyan lors de la synchronisation.'
+                },
+                {
+                    id: 'turret',
+                    name: '07. Tourelle Sentinelle',
+                    tris: '1,940 Tris',
+                    grid: '1.8m × 2.15m × 1.8m',
+                    td: '512 px/m',
+                    col: 'Box Base + Raycast Sensor',
+                    mats: 'Armor_Steel, Optic_Laser_Red',
+                    zoom: 4.8,
+                    note: 'Danger tactique projetant 3 rayons 3D réels (pieds, torse, tête) bloqués par les murs et murets.'
+                },
+                {
+                    id: 'vanguard',
+                    name: '08. Vanguard-04 (Étalon 1.80m)',
+                    tris: '3,120 Tris',
+                    grid: 'Debout 1.80m | Accroupi 1.00m',
+                    td: '1024 px/m (Hero Character)',
+                    col: 'Capsule r=0.35m, h=1.80m/1.00m',
+                    mats: 'Recon_Suit, Visor_Cyan, Jetpack_Thruster',
+                    zoom: 4.0,
+                    note: 'Référence métrique humaine servant d\'étalon pour l\'ensemble des ouvertures, marches et couvertures.'
+                }
+            ];
+
+            let turntableGroup = null;
+            let studioAssetContainer = null;
+            let studioScaleRefMesh = null;
+            const studioMeshesList = [];
+
+            function buildStudioEnvironment() {
+                const sKey = new THREE.DirectionalLight(0xffffff, 1.65);
+                sKey.position.set(8, 14, 10);
+                sKey.castShadow = true;
+                studioGroup.add(sKey);
+
+                const sRim = new THREE.DirectionalLight(0x00e5ff, 1.1);
+                sRim.position.set(-10, 8, -8);
+                studioGroup.add(sRim);
+
+                const sFill = new THREE.DirectionalLight(0xffb703, 0.55);
+                sFill.position.set(6, 4, -10);
+                studioGroup.add(sFill);
+
+                // Socle plateau tournant
+                turntableGroup = new THREE.Group();
+                const disc = new THREE.Mesh(
+                    new THREE.CylinderGeometry(4.4, 4.7, 0.35, 48),
+                    new THREE.MeshStandardMaterial({ color: 0x111827, metalness: 0.75, roughness: 0.25 })
+                );
+                disc.position.y = -0.175;
+                disc.receiveShadow = true;
+                turntableGroup.add(disc);
+
+                const ring = new THREE.Mesh(
+                    new THREE.TorusGeometry(4.42, 0.035, 10, 64),
+                    new THREE.MeshBasicMaterial({ color: 0x00e5ff })
+                );
+                ring.rotation.x = Math.PI / 2;
+                ring.position.y = 0.01;
+                turntableGroup.add(ring);
+
+                studioAssetContainer = new THREE.Group();
+                turntableGroup.add(studioAssetContainer);
+
+                // Silhouette humaine d'échelle 1.80m
+                const refGroup = new THREE.Group();
+                const refMat = new THREE.MeshBasicMaterial({ color: 0x00e5ff, wireframe: true, transparent: true, opacity: 0.55 });
+                const refBody = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 1.48, 12), refMat);
+                refBody.position.y = 0.74;
+                const refHead = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 12), refMat);
+                refHead.position.y = 1.64;
+                refGroup.add(refBody, refHead);
+                refGroup.position.set(-3.1, 0, 0);
+                turntableGroup.add(refGroup);
+                studioScaleRefMesh = refGroup;
+
+                studioGroup.add(turntableGroup);
+
+                // Remplir la liste UI des 8 assets
+                const listEl = document.getElementById('asset-selector-list');
+                STUDIO_ASSETS_DATA.forEach((asset, idx) => {
+                    const btn = document.createElement('button');
+                    btn.className = idx === 0 ? 'ue-btn active-cyan' : 'ue-btn';
+                    btn.style.justifyContent = 'space-between';
+                    btn.textContent = asset.name;
+                    btn.onclick = () => selectStudioAsset(idx);
+                    listEl.appendChild(btn);
+                });
+
+                selectStudioAsset(0);
+            }
+
+            function selectStudioAsset(idx) {
+                selectedStudioAssetIdx = idx;
+                const data = STUDIO_ASSETS_DATA[idx];
+
+                const buttons = document.getElementById('asset-selector-list').children;
+                for (let i = 0; i < buttons.length; i++) {
+                    buttons[i].className = i === idx ? 'ue-btn active-cyan' : 'ue-btn';
+                }
+
+                document.getElementById('meta-tris').textContent = data.tris;
+                document.getElementById('meta-grid').textContent = data.grid;
+                document.getElementById('meta-td').textContent = data.td;
+                document.getElementById('meta-col').textContent = data.col;
+                document.getElementById('meta-mats').textContent = data.mats;
+                document.getElementById('meta-note').textContent = data.note;
+
+                studioDist = data.zoom;
+
+                // Nettoyer l'asset précédent
+                while (studioAssetContainer.children.length > 0) {
+                    studioAssetContainer.remove(studioAssetContainer.children[0]);
+                }
+                studioMeshesList.length = 0;
+
+                const makeStudioMesh = (geo, matType, pos, tint = 0xffffff, emissive = 0x000000) => {
+                    const map = matType === 'limestone' ? limestoneAlbedo : (matType === 'metal' ? metalAlbedo : concreteAlbedo);
+                    const pbr = new THREE.MeshStandardMaterial({
+                        map,
+                        color: tint,
+                        roughness: matType === 'metal' ? 0.35 : 0.68,
+                        metalness: matType === 'metal' ? 0.72 : 0.12,
+                        emissive,
+                        emissiveIntensity: emissive ? 0.85 : 0
+                    });
+                    const m = new THREE.Mesh(geo, pbr);
+                    m.position.set(...pos);
+                    m.castShadow = true;
+                    m.receiveShadow = true;
+                    studioAssetContainer.add(m);
+                    studioMeshesList.push({
+                        mesh: m,
+                        pbr,
+                        albedo: new THREE.MeshBasicMaterial({ map, color: tint }),
+                        normal: new THREE.MeshNormalMaterial(),
+                        uv: new THREE.MeshStandardMaterial({ map: uvCheckerTex, roughness: 0.5 }),
+                        wire: wireSharedMat
+                    });
+                    return m;
+                };
+
+                if (data.id === 'monolith') {
+                    const m = buildAetherMonolith(new THREE.Vector3(0, 0, 0), studioAssetContainer);
+                    m.scale.setScalar(0.52);
+                    m.traverse(child => {
+                        if (child.isMesh) {
+                            studioMeshesList.push({
+                                mesh: child,
+                                pbr: child.material,
+                                albedo: new THREE.MeshBasicMaterial({ color: child.material.color || 0x00e5ff }),
+                                normal: new THREE.MeshNormalMaterial(),
+                                uv: new THREE.MeshStandardMaterial({ map: uvCheckerTex }),
+                                wire: wireSharedMat
+                            });
+                        }
+                    });
+                } else if (data.id === 'arch') {
+                    makeStudioMesh(new THREE.BoxGeometry(1.1, 4.2, 1.3), 'limestone', [-2.6, 2.1, 0], 0xdce3ec);
+                    makeStudioMesh(new THREE.BoxGeometry(1.1, 4.2, 1.3), 'limestone', [2.6, 2.1, 0], 0xdce3ec);
+                    makeStudioMesh(new THREE.BoxGeometry(6.8, 0.9, 1.5), 'metal', [0, 4.65, 0], 0x1e293b);
+                    makeStudioMesh(new THREE.BoxGeometry(4.1, 0.12, 0.16), 'metal', [0, 4.15, 0.68], 0x00e5ff, 0x00e5ff);
+                } else if (data.id === 'halfcover') {
+                    makeStudioMesh(new THREE.BoxGeometry(3.2, 1.02, 0.85), 'concrete', [0, 0.51, 0], 0x525d6e);
+                    makeStudioMesh(new THREE.BoxGeometry(3.24, 0.08, 0.89), 'metal', [0, 1.06, 0], 0xffb703, 0xffb703);
+                } else if (data.id === 'fullcover') {
+                    makeStudioMesh(new THREE.BoxGeometry(2.6, 2.20, 0.90), 'concrete', [0, 1.10, 0], 0x64748b);
+                    makeStudioMesh(new THREE.BoxGeometry(2.64, 0.10, 0.94), 'metal', [0, 2.15, 0], 0x00e5ff, 0x00e5ff);
+                } else if (data.id === 'stairs') {
+                    for (let i = 0; i < 8; i++) {
+                        const h = (i + 1) * 0.25;
+                        makeStudioMesh(new THREE.BoxGeometry(2.4, h, 0.45), 'limestone', [0, h / 2, -1.6 + i * 0.45], 0xd8e0ea);
+                    }
+                    makeStudioMesh(new THREE.BoxGeometry(0.14, 2.4, 0.14), 'metal', [-1.25, 1.2, -1.5], 0x475569);
+                    makeStudioMesh(new THREE.BoxGeometry(0.14, 3.0, 0.14), 'metal', [-1.25, 1.5, 1.5], 0x475569);
+                } else if (data.id === 'relay') {
+                    makeStudioMesh(new THREE.CylinderGeometry(0.8, 1.0, 0.35, 8), 'metal', [0, 0.175, 0], 0x1e293b);
+                    makeStudioMesh(new THREE.OctahedronGeometry(0.45, 0), 'metal', [0, 1.4, 0], 0x00e5ff, 0x00e5ff);
+                    const r = makeStudioMesh(new THREE.TorusGeometry(0.72, 0.045, 10, 28), 'metal', [0, 1.4, 0], 0xffb703, 0xffb703);
+                    r.rotation.x = Math.PI / 2;
+                } else if (data.id === 'turret') {
+                    makeStudioMesh(new THREE.BoxGeometry(1.6, 1.35, 1.6), 'metal', [0, 0.675, 0], 0x1e293b);
+                    makeStudioMesh(new THREE.BoxGeometry(0.95, 0.54, 1.15), 'metal', [0, 1.65, 0], 0x334155);
+                    const lens = makeStudioMesh(new THREE.CylinderGeometry(0.15, 0.15, 0.22, 16), 'metal', [0, 1.65, 0.6], 0xef4444, 0xef4444);
+                    lens.rotation.x = Math.PI / 2;
+                } else if (data.id === 'vanguard') {
+                    const charMesh = buildVanguardCharacter(studioAssetContainer, true);
+                    charMesh.traverse(child => {
+                        if (child.isMesh) {
+                            studioMeshesList.push({
+                                mesh: child,
+                                pbr: child.material,
+                                albedo: new THREE.MeshBasicMaterial({ color: child.material.color || 0x475569 }),
+                                normal: new THREE.MeshNormalMaterial(),
+                                uv: new THREE.MeshStandardMaterial({ map: uvCheckerTex }),
+                                wire: wireSharedMat
+                            });
+                        }
+                    });
+                }
+
+                setStudioPass(currentStudioPass);
+            }
+
+            // 9. CHANGEMENT DE MODE DE RENDU & ESPACE DE TRAVAIL
+            function setRenderMode(mode) {
+                currentRenderMode = mode;
+                ['lit', 'blockout', 'clay', 'wireframe', 'uv'].forEach(m => {
+                    const btn = document.getElementById('rm-' + m);
+                    if (btn) btn.className = (m === mode) ? 'ue-btn active-cyan' : 'ue-btn';
+                });
+
+                registeredMeshes.forEach(entry => {
+                    if (mode === 'lit') entry.mesh.material = entry.pbrMat;
+                    else if (mode === 'blockout') entry.mesh.material = entry.blockoutMat;
+                    else if (mode === 'clay') entry.mesh.material = entry.clayMat;
+                    else if (mode === 'wireframe') entry.mesh.material = entry.wireMat;
+                    else if (mode === 'uv') entry.mesh.material = entry.uvMat;
+                });
+
+                const isBlockout = (mode === 'blockout');
+                ldPathsGroup.visible = isBlockout;
+                ldAnnotationsGroup.visible = isBlockout;
+                spatialTagsData.forEach(t => {
+                    if (t.el) t.el.style.display = (isBlockout && workspaceMode === 'level') ? 'block' : 'none';
+                });
+            }
+
+            function setStudioPass(pass) {
+                currentStudioPass = pass;
+                ['pbr', 'albedo', 'normal', 'uv', 'wire'].forEach(p => {
+                    const btn = document.getElementById('sp-' + p);
+                    if (btn) btn.className = (p === pass) ? 'ue-btn active-cyan' : 'ue-btn';
+                });
+
+                studioMeshesList.forEach(item => {
+                    if (pass === 'pbr') item.mesh.material = item.pbr;
+                    else if (pass === 'albedo') item.mesh.material = item.albedo;
+                    else if (pass === 'normal') item.mesh.material = item.normal;
+                    else if (pass === 'uv') item.mesh.material = item.uv;
+                    else if (pass === 'wire') item.mesh.material = item.wire;
+                });
+            }
+
+            function switchWorkspace(mode) {
+                workspaceMode = mode;
+                const isLevel = mode === 'level';
+                levelGroup.visible = isLevel;
+                studioGroup.visible = !isLevel;
+
+                document.getElementById('ws-level-btn').className = isLevel ? 'ue-btn active-cyan' : 'ue-btn';
+                document.getElementById('ws-studio-btn').className = !isLevel ? 'ue-btn active-cyan' : 'ue-btn';
+                document.getElementById('render-modes-bar').style.display = isLevel ? 'flex' : 'none';
+                document.getElementById('level-inspector-panel').style.display = isLevel ? 'flex' : 'none';
+                document.getElementById('studio-inspector-panel').style.display = !isLevel ? 'flex' : 'none';
+                document.getElementById('radar-container').style.display = isLevel ? 'flex' : 'none';
+                document.getElementById('controls-strip').style.display = isLevel ? '' : 'none';
+
+                if (!isLevel) {
+                    document.getElementById('turret-alert').classList.remove('visible');
+                    document.getElementById('interaction-prompt').style.display = 'none';
+                    spatialTagsData.forEach(t => { if (t.el) t.el.style.display = 'none'; });
+                } else {
+                    setRenderMode(currentRenderMode);
+                }
+            }
+
+            function toggleTurntable() {
+                turntableAutoRotate = !turntableAutoRotate;
+                const btn = document.getElementById('btn-turntable');
+                btn.textContent = turntableAutoRotate ? 'ROTATION: ON' : 'ROTATION: OFF';
+                btn.className = turntableAutoRotate ? 'ue-btn active-cyan' : 'ue-btn';
+            }
+
+            function toggleScaleRef() {
+                showScaleRef = !showScaleRef;
+                if (studioScaleRefMesh) studioScaleRefMesh.visible = showScaleRef;
+                const btn = document.getElementById('btn-scale-ref');
+                btn.className = showScaleRef ? 'ue-btn active-cyan' : 'ue-btn';
+            }
+
+            function toggleHud() {
+                hudHidden = !hudHidden;
+                document.getElementById('hud-layer').classList.toggle('hud-hidden', hudHidden);
+            }
+
+            // 10. AUDIO PROCEDURAL WEB AUDIO API (SANS URL EXTERNE)
+            let audioCtx = null;
+            let audioEnabled = false;
+
+            function playSynthTone(freq, duration = 0.14, type = 'sine', gainVal = 0.08) {
+                if (!audioEnabled) return;
+                try {
+                    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                    if (audioCtx.state === 'suspended') audioCtx.resume();
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                    gain.gain.setValueAtTime(gainVal, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + duration);
+                } catch (e) {}
+            }
+
+            function toggleAudio() {
+                audioEnabled = !audioEnabled;
+                const btn = document.getElementById('btn-audio');
+                btn.textContent = audioEnabled ? '[M] AUDIO ON' : '[M] AUDIO OFF';
+                btn.className = audioEnabled ? 'ue-btn active-cyan' : 'ue-btn';
+                if (audioEnabled) playSynthTone(520, 0.18, 'triangle', 0.09);
+            }
+
+            // 11. TELEPORTATION RAPIDE & AUTO-TOUR CINEMATIQUE
+            const ZONE_PRESETS = [
+                { pos: new THREE.Vector3(0, 0.0, -16.0), yaw: Math.PI, name: 'Z1 : Atrium d\'Insertion' },
+                { pos: new THREE.Vector3(-2.4, 0.0, -3.2), yaw: Math.PI, name: 'Z2A : Bastion (Voie Basse)' },
+                { pos: new THREE.Vector3(11.5, 3.20, 2.2), yaw: Math.PI, name: 'Z2B : Passerelle Flank Est (+3.20m)' },
+                { pos: new THREE.Vector3(0, 3.20, 19.2), yaw: Math.PI, name: 'Z3 : Terrasse du Sanctuaire' }
+            ];
+
+            function teleportToZone(idx) {
+                if (workspaceMode !== 'level') switchWorkspace('level');
+                if (isAutoTour) toggleAutoTour();
+                const z = ZONE_PRESETS[idx];
+                player.pos.copy(z.pos);
+                player.vel.set(0, 0, 0);
+                camYaw = z.yaw;
+                showToast('Téléportation → ' + z.name);
+                playSynthTone(440, 0.12, 'sine');
+            }
+
+            function toggleAutoTour() {
+                if (workspaceMode !== 'level') switchWorkspace('level');
+                isAutoTour = !isAutoTour;
+                autoTourTime = 0;
+                const btn = document.getElementById('btn-tour');
+                btn.className = isAutoTour ? 'ue-btn active-amber' : 'ue-btn';
+                showToast(isAutoTour ? 'Auto-Tour Cinématique activé (ZQSD pour reprendre la main)' : 'Contrôle manuel actif');
+            }
+
+            function toggleTelemetryTrail() {
+                showTelemetryTrail = !showTelemetryTrail;
+                const btn = document.getElementById('btn-heatmap');
+                btn.className = showTelemetryTrail ? 'ue-btn active-cyan' : 'ue-btn';
+                if (trailLine) trailLine.visible = showTelemetryTrail;
+                showToast(showTelemetryTrail ? 'Trace Télémétrie Joueur affichée' : 'Trace Télémétrie masquée');
+            }
+
+            function showToast(msg) {
+                const el = document.getElementById('toast-msg');
+                el.textContent = msg;
+                el.classList.add('visible');
+                clearTimeout(el._timer);
+                el._timer = setTimeout(() => el.classList.remove('visible'), 2400);
+            }
+
+            // 12. PHYSIQUE DU PERSONNAGE, ESCALIERS, ACCROUPI & RAYCASTING 3D TOURELLE
+            const keys = {};
+
+            function isPointInsideSolid(pt) {
+                for (let i = 0; i < colliders.length; i++) {
+                    const b = colliders[i];
+                    if (pt.x > b.minX && pt.x < b.maxX &&
+                        pt.y > b.minY && pt.y < b.maxY &&
+                        pt.z > b.minZ && pt.z < b.maxZ) {
+                        return true;
+                    }
+                }
+                return false;
+            }
+
+            function resolveHorizontalAxis(axis) {
+                const r = player.radius;
+                for (let i = 0; i < colliders.length; i++) {
+                    const b = colliders[i];
+                    if (player.pos.y + player.height <= b.minY + 0.04 || player.pos.y >= b.maxY - 0.04) continue;
+                    const ox = (player.pos.x + r > b.minX) && (player.pos.x - r < b.maxX);
+                    const oz = (player.pos.z + r > b.minZ) && (player.pos.z - r < b.maxZ);
+                    if (ox && oz) {
+                        // Franchissement automatique fluide des marches d'escalier (stepHeight = 0.36m >= 0.20m)
+                        const stepDelta = b.maxY - player.pos.y;
+                        if (stepDelta > 0 && stepDelta <= player.stepHeight && player.vel.y <= 1.2) {
+                            player.pos.y = b.maxY;
+                            player.grounded = true;
+                            continue;
+                        }
+                        if (axis === 'x') {
+                            if (player.vel.x > 0) player.pos.x = b.minX - r;
+                            else if (player.vel.x < 0) player.pos.x = b.maxX + r;
+                        } else {
+                            if (player.vel.z > 0) player.pos.z = b.minZ - r;
+                            else if (player.vel.z < 0) player.pos.z = b.maxZ + r;
+                        }
+                    }
+                }
+            }
+
+            function resolveVerticalAxis() {
+                const r = player.radius * 0.85;
+                for (let i = 0; i < colliders.length; i++) {
+                    const b = colliders[i];
+                    const ox = (player.pos.x + r > b.minX) && (player.pos.x - r < b.maxX);
+                    const oz = (player.pos.z + r > b.minZ) && (player.pos.z - r < b.maxZ);
+                    if (ox && oz) {
+                        if (player.vel.y <= 0 && player.pos.y >= b.maxY - 0.35 && player.pos.y <= b.maxY + 0.25) {
+                            player.pos.y = b.maxY;
+                            player.vel.y = 0;
+                            player.grounded = true;
+                        } else if (player.vel.y > 0 && player.pos.y + player.height >= b.minY && player.pos.y < b.minY) {
+                            player.pos.y = b.minY - player.height;
+                            player.vel.y = 0;
+                        }
+                    }
+                }
+            }
+
+            function toggleCrouch(forceVal = null) {
+                if (workspaceMode !== 'level') return;
+                const next = forceVal !== null ? forceVal : !player.isCrouching;
+                if (!next && player.isCrouching) {
+                    const checkPt = new THREE.Vector3(player.pos.x, player.pos.y + 1.65, player.pos.z);
+                    if (isPointInsideSolid(checkPt)) {
+                        showToast('Plafond trop bas pour se relever');
+                        return;
+                    }
+                }
+                player.isCrouching = next;
+                const badge = document.getElementById('posture-badge');
+                badge.textContent = player.isCrouching ? '1.00m (ACCROUPI)' : '1.80m (DEBOUT)';
+                badge.className = player.isCrouching ? 'badge badge-amber' : 'badge badge-cyan';
+                playSynthTone(player.isCrouching ? 260 : 340, 0.08, 'sine', 0.05);
+            }
+
+            function triggerJump() {
+                if (workspaceMode !== 'level') return;
+                if (player.isCrouching) toggleCrouch(false);
+                if (player.jumpsRemaining > 0) {
+                    const isDouble = player.jumpsRemaining === 1;
+                    player.vel.y = isDouble ? player.jumpVel * 0.92 : player.jumpVel;
+                    player.grounded = false;
+                    player.jumpsRemaining--;
+                    playSynthTone(isDouble ? 580 : 390, 0.14, 'triangle', 0.07);
+                }
+            }
+
+            function activateRelay(relay) {
+                if (relay.activated) return;
+                relay.activated = true;
+                activatedRelays++;
+                relay.crystal.material.color.setHex(0x00e5ff);
+                relay.crystal.material.emissive.setHex(0x00e5ff);
+                relay.ring.material.color.setHex(0x00e5ff);
+
+                document.getElementById('relay-counter').textContent = `${activatedRelays} / 3 RELAIS`;
+                playSynthTone(660, 0.25, 'triangle', 0.1);
+                showToast(`${relay.label} SYNCHRONISÉ (${activatedRelays}/3)`);
+
+                if (activatedRelays >= 3 && !blastGateUnlocked) {
+                    blastGateUnlocked = true;
+                    const gateBadge = document.getElementById('gate-status');
+                    gateBadge.textContent = 'DÉVERROUILLÉE';
+                    gateBadge.className = 'badge badge-green';
+
+                    // Libérer les colliders des vantaux blindés
+                    colliders.forEach(c => {
+                        if (c.id === 'blast-door') {
+                            c.minY = 999;
+                            c.maxY = 999;
+                        }
+                    });
+                    blastDoorLeft.material.emissive.setHex(0x00e5ff);
+                    blastDoorRight.material.emissive.setHex(0x00e5ff);
+                    playSynthTone(880, 0.45, 'sawtooth', 0.09);
+                    showToast('PORTES DU SANCTUAIRE DÉVERROUILLÉES — ACCÈS AU NOYAU AETHER !');
+                }
+            }
+
+            function interactNearestRelay() {
+                for (let i = 0; i < energyRelays.length; i++) {
+                    const r = energyRelays[i];
+                    if (!r.activated && player.pos.distanceTo(r.group.position) < 3.6) {
+                        activateRelay(r);
+                        return;
+                    }
+                }
+            }
+
+            function updatePlayerAndTurret(dt, elapsed) {
+                // Animation posture accroupie (1.80m <-> 1.00m)
+                const targetH = player.isCrouching ? player.crouchHeight : player.standingHeight;
+                player.height += (targetH - player.height) * Math.min(1, dt * 16);
+                const crouchRatio = (player.standingHeight - player.height) / (player.standingHeight - player.crouchHeight);
+                player.upperBody.position.y = -0.60 * crouchRatio;
+                player.leftLeg.scale.y = 1 - 0.44 * crouchRatio;
+                player.rightLeg.scale.y = 1 - 0.44 * crouchRatio;
+                player.leftLeg.position.y = 0.41 * player.leftLeg.scale.y;
+                player.rightLeg.position.y = 0.41 * player.rightLeg.scale.y;
+
+                if (isAutoTour) {
+                    if (keys['KeyW'] || keys['KeyZ'] || keys['KeyS'] || keys['KeyA'] || keys['KeyQ'] || keys['KeyD']) {
+                        toggleAutoTour();
+                    } else {
+                        autoTourTime += dt * 0.22;
+                        const t = autoTourTime % 1;
+                        const tourPoints = [
+                            new THREE.Vector3(0, 4.5, -16.5),
+                            new THREE.Vector3(0, 3.8, -5.5),
+                            new THREE.Vector3(11.5, 5.5, 3.0),
+                            new THREE.Vector3(11.5, 5.2, 11.5),
+                            new THREE.Vector3(0, 6.2, 17.5),
+                            new THREE.Vector3(0, 6.5, 25.5)
+                        ];
+                        const curve = new THREE.CatmullRomCurve3(tourPoints, true);
+                        const camPos = curve.getPointAt(t);
+                        const lookPt = curve.getPointAt((t + 0.06) % 1);
+                        camera.position.lerp(camPos, 1 - Math.exp(-5 * dt));
+                        camera.lookAt(lookPt.x, lookPt.y - 0.6, lookPt.z);
+                    }
+                } else {
+                    let fwd = 0;
+                    let rgt = 0;
+                    if (keys['KeyW'] || keys['KeyZ'] || keys['ArrowUp']) fwd += 1;
+                    if (keys['KeyS'] || keys['ArrowDown']) fwd -= 1;
+                    if (keys['KeyD'] || keys['ArrowRight']) rgt += 1;
+                    if (keys['KeyA'] || keys['KeyQ'] || keys['ArrowLeft']) rgt -= 1;
+
+                    const sprint = (keys['ShiftLeft'] || keys['ShiftRight']) && !player.isCrouching;
+                    const speed = player.baseSpeed * (player.isCrouching ? player.crouchMult : (sprint ? player.sprintMult : 1.0));
+
+                    const sinY = Math.sin(camYaw);
+                    const cosY = Math.cos(camYaw);
+                    // Vecteur avant caméra = (-sinY, -cosY), Vecteur droite caméra = (cosY, -sinY)
+                    const mx = -sinY * fwd + cosY * rgt;
+                    const mz = -cosY * fwd - sinY * rgt;
+                    const mag = Math.hypot(mx, mz);
+
+                    if (mag > 0.001) {
+                        player.vel.x = (mx / mag) * speed;
+                        player.vel.z = (mz / mag) * speed;
+                        player.root.rotation.y = Math.atan2(-player.vel.x, -player.vel.z);
+
+                        player.walkCycle += dt * (sprint ? 14 : (player.isCrouching ? 6.5 : 9.5));
+                        const swing = Math.sin(player.walkCycle) * (player.isCrouching ? 0.34 : 0.55);
+                        player.leftLeg.rotation.x = swing;
+                        player.rightLeg.rotation.x = -swing;
+                        player.leftArm.rotation.x = -swing * 0.65;
+                        player.rightArm.rotation.x = swing * 0.65;
+                    } else {
+                        player.vel.x *= 0.74;
+                        player.vel.z *= 0.74;
+                        player.leftLeg.rotation.x *= 0.8;
+                        player.rightLeg.rotation.x *= 0.8;
+                        player.leftArm.rotation.x *= 0.8;
+                        player.rightArm.rotation.x *= 0.8;
+                    }
+
+                    player.vel.y += player.gravity * dt;
+
+                    player.pos.x += player.vel.x * dt;
+                    resolveHorizontalAxis('x');
+
+                    player.pos.z += player.vel.z * dt;
+                    resolveHorizontalAxis('z');
+
+                    player.pos.y += player.vel.y * dt;
+                    player.grounded = false;
+                    resolveVerticalAxis();
+
+                    if (player.grounded) {
+                        player.jumpsRemaining = 2;
+                        player.jetFlameL.material.opacity = 0;
+                        player.jetFlameR.material.opacity = 0;
+                    } else {
+                        player.jetFlameL.material.opacity = 0.78;
+                        player.jetFlameR.material.opacity = 0.78;
+                    }
+
+                    if (player.pos.y < -8) {
+                        player.pos.set(0, 0, -16.0);
+                        player.vel.set(0, 0, 0);
+                    }
+                    player.root.position.copy(player.pos);
+
+                    // Caméra 3ème personne avec anti-clipping mural
+                    const eyeY = player.isCrouching ? 0.95 : 1.52;
+                    const pivot = new THREE.Vector3(player.pos.x, player.pos.y + eyeY, player.pos.z);
+                    const camDir = new THREE.Vector3(
+                        Math.sin(camYaw) * Math.cos(camPitch),
+                        Math.sin(camPitch),
+                        Math.cos(camYaw) * Math.cos(camPitch)
+                    ).normalize();
+
+                    let clampedDist = camDist;
+                    for (let d = 1.0; d <= camDist; d += 0.35) {
+                        const probe = pivot.clone().addScaledVector(camDir, d);
+                        if (isPointInsideSolid(probe)) {
+                            clampedDist = Math.max(1.3, d - 0.45);
+                            break;
+                        }
+                    }
+                    const desiredCamPos = pivot.clone().addScaledVector(camDir, clampedDist);
+                    desiredCamPos.y = Math.max(0.55, desiredCamPos.y);
+                    camera.position.lerp(desiredCamPos, 1 - Math.exp(-15 * dt));
+                    camera.lookAt(pivot);
+                }
+
+                // Enregistrement Trace Télémétrie (Heatmap)
+                if (elapsed - lastTrailRecord > 0.25) {
+                    lastTrailRecord = elapsed;
+                    trailPoints.push(new THREE.Vector3(player.pos.x, player.pos.y + 0.15, player.pos.z));
+                    if (trailPoints.length > 260) trailPoints.shift();
+                    if (trailPoints.length >= 2) {
+                        if (trailLine) levelGroup.remove(trailLine);
+                        const geo = new THREE.BufferGeometry().setFromPoints(trailPoints);
+                        trailLine = new THREE.Line(geo, new THREE.LineBasicMaterial({ color: 0x00e5ff }));
+                        trailLine.visible = showTelemetryTrail;
+                        levelGroup.add(trailLine);
+                    }
+                }
+
+                // Mise à jour télémétrie HUD
+                document.getElementById('stat-xyz').textContent =
+                    `${player.pos.x.toFixed(1)}, ${player.pos.y.toFixed(1)}, ${player.pos.z.toFixed(1)}`;
+
+                let zoneName = 'Z1 • ATRIUM';
+                let radarZone = 'Z1: ATRIUM';
+                if (player.pos.z >= 13.5) {
+                    zoneName = 'Z3 • SANCTUAIRE';
+                    radarZone = 'Z3: SANCTUM';
+                } else if (player.pos.z >= -6.0) {
+                    if (player.pos.y > 2.2) {
+                        zoneName = 'Z2B • FLANK +3.2m';
+                        radarZone = 'Z2B: FLANK';
+                    } else {
+                        zoneName = 'Z2A • BASTION';
+                        radarZone = 'Z2A: BASTION';
+                    }
+                }
+                document.getElementById('stat-zone').textContent = zoneName;
+                document.getElementById('radar-zone-label').textContent = radarZone;
+
+                // Proximité & Auto-Activation des Relais
+                let promptRelay = null;
+                energyRelays.forEach(r => {
+                    if (!r.activated) {
+                        const d = player.pos.distanceTo(r.group.position);
+                        if (d < 1.85) activateRelay(r);
+                        else if (d < 3.6) promptRelay = r;
+                    }
+                });
+                const promptEl = document.getElementById('interaction-prompt');
+                if (promptRelay) {
+                    promptEl.style.display = 'block';
+                    promptEl.textContent = `[TOUCHE E] SYNCHRONISER ${promptRelay.label}`;
+                } else {
+                    promptEl.style.display = 'none';
+                }
+
+                // Ouverture progressive des portes du Sanctuaire
+                if (blastGateUnlocked && blastGateProgress < 1) {
+                    blastGateProgress = Math.min(1, blastGateProgress + dt * 0.55);
+                    const slide = blastGateProgress * 3.55;
+                    blastDoorLeft.position.x = -1.8 - slide;
+                    blastDoorRight.position.x = 1.8 + slide;
+                }
+
+                // TOURELLE SENTINELLE : BALAYAGE & RAYCASTING 3D REEL CONTRE LES MURS / MURETS
+                if (turretHead) {
+                    // Balayage centré sur Math.PI (regarde vers -Z, c'est-à-dire la Zone 2)
+                    turretHead.rotation.y = Math.PI + Math.sin(elapsed * 0.85) * 0.76;
+                    const sensorOrigin = new THREE.Vector3(0, 1.85, 11.0);
+                    const forwardBase = new THREE.Vector3(0, 0, 1).applyQuaternion(turretHead.quaternion);
+
+                    // 1. Raycast pour stopper chaque faisceau laser sur la surface du béton
+                    turretLaserBeams.forEach(beam => {
+                        const beamDir = forwardBase.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), beam.userData.yawOffset).normalize();
+                        const origin = sensorOrigin.clone().addScaledVector(forwardBase, 0.58);
+                        raycaster.set(origin, beamDir);
+                        raycaster.far = 17.5;
+                        const hits = raycaster.intersectObjects(occluderMeshes, false);
+                        const dist = hits.length > 0 ? hits[0].distance : 17.5;
+                        beam.scale.z = Math.max(0.1, dist);
+                        beam.rotation.y = beam.userData.yawOffset;
+                    });
+
+                    // 2. Raycast 3D sur 3 points du joueur : Pieds (+0.35m), Torse (+0.95m), Tête (+1.65m debout / +0.90m accroupi)
+                    const headOffset = player.isCrouching ? 0.90 : 1.65;
+                    const chestOffset = player.isCrouching ? 0.62 : 0.95;
+                    const targetPts = [
+                        new THREE.Vector3(player.pos.x, player.pos.y + 0.35, player.pos.z),
+                        new THREE.Vector3(player.pos.x, player.pos.y + chestOffset, player.pos.z),
+                        new THREE.Vector3(player.pos.x, player.pos.y + headOffset, player.pos.z)
+                    ];
+
+                    const horizVec = new THREE.Vector3(player.pos.x - sensorOrigin.x, 0, player.pos.z - sensorOrigin.z);
+                    const horizDist = horizVec.length();
+                    const inTurretCone = horizDist > 0.2 && horizDist < 17.5 && forwardBase.angleTo(horizVec.clone().normalize()) < 0.23;
+
+                    let visibleRays = 0;
+                    let onlyHeadExposed = false;
+
+                    targetPts.forEach((pt, idx) => {
+                        const toPt = new THREE.Vector3().subVectors(pt, sensorOrigin);
+                        const distToPt = toPt.length();
+                        raycaster.set(sensorOrigin, toPt.clone().normalize());
+                        raycaster.far = distToPt - 0.14;
+                        const occlusions = raycaster.intersectObjects(occluderMeshes, false);
+                        const blocked = occlusions.length > 0;
+
+                        if (!blocked && inTurretCone) {
+                            visibleRays++;
+                            if (idx === 2) onlyHeadExposed = true;
+                        }
+
+                        // Mise à jour des lignes 3D debug (Vert = bloqué par couverture, Rouge = exposé)
+                        if (ldDebugRays[idx]) {
+                            const endPt = blocked ? occlusions[0].point : pt;
+                            const arr = ldDebugRays[idx].geometry.attributes.position.array;
+                            arr[0] = sensorOrigin.x; arr[1] = sensorOrigin.y; arr[2] = sensorOrigin.z;
+                            arr[3] = endPt.x; arr[4] = endPt.y; arr[5] = endPt.z;
+                            ldDebugRays[idx].geometry.attributes.position.needsUpdate = true;
+                            ldDebugRays[idx].material.color.setHex((!blocked && inTurretCone) ? 0xef4444 : 0x10b981);
+                        }
+                    });
+
+                    const alertBox = document.getElementById('turret-alert');
+                    const alertTxt = document.getElementById('turret-alert-text');
+                    const stealthBadge = document.getElementById('stealth-status');
+
+                    if (visibleRays > 0) {
+                        alertBox.classList.add('visible');
+                        stealthBadge.textContent = 'EXPOSÉ (RAYCAST)';
+                        stealthBadge.className = 'badge badge-red';
+                        if (visibleRays === 1 && onlyHeadExposed && !player.isCrouching) {
+                            alertTxt.textContent = '⚠ EXPOSÉ AU-DESSUS DU MURET [1.10m] — ACCROUPISSEZ-VOUS [C]';
+                        } else {
+                            alertTxt.textContent = '⚠ LIGNE DE VUE TOURELLE — COUVREZ-VOUS [1.10m / 2.20m] OU PASSEZ PAR LE FLANK EST';
+                        }
+                    } else {
+                        alertBox.classList.remove('visible');
+                        stealthBadge.textContent = 'OCCULTÉ (RAYCAST)';
+                        stealthBadge.className = 'badge badge-green';
+                    }
+                }
+            }
+
+            // 13. MINI-RADAR TACTIQUE TOP-DOWN
+            const radarCanvas = document.getElementById('mini-radar');
+            const rCtx = radarCanvas.getContext('2d');
+
+            function drawTacticalRadar() {
+                if (workspaceMode !== 'level' || hudHidden) return;
+                const w = radarCanvas.width;
+                const h = radarCanvas.height;
+                rCtx.clearRect(0, 0, w, h);
+
+                // Conversion monde (X: -15..+15, Z: -20..+34) -> Radar (Z=+34 en haut, Z=-20 en bas)
+                const toRX = (wx) => ((wx + 15) / 30) * (w - 16) + 8;
+                const toRY = (wz) => ((34 - wz) / 54) * (h - 16) + 8;
+
+                // Grille radar
+                rCtx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+                rCtx.lineWidth = 1;
+                rCtx.strokeRect(8, 8, w - 16, h - 16);
+
+                // Sanctuaire (Z = +18.4 à +33)
+                rCtx.fillStyle = 'rgba(0, 229, 255, 0.08)';
+                rCtx.fillRect(toRX(-14), toRY(33), toRX(14) - toRX(-14), toRY(18.4) - toRY(33));
+
+                // Passerelle Flank Est (X = +9.8 à +13.2, Z = -5.4 à +18.4)
+                rCtx.fillStyle = 'rgba(0, 229, 255, 0.22)';
+                rCtx.fillRect(toRX(9.8), toRY(18.4), toRX(13.2) - toRX(9.8), toRY(-5.4) - toRY(18.4));
+
+                // Couvertures Low Road
+                rCtx.fillStyle = '#ffb703';
+                [[-2.4, -1.5], [2.4, 3.5], [-2.2, 7.5]].forEach(([cx, cz]) => {
+                    rCtx.fillRect(toRX(cx - 1.6), toRY(cz + 0.4), 14, 4);
+                });
+                rCtx.fillStyle = '#94a3b8';
+                [[-5.8, 2.0], [5.6, 6.5]].forEach(([cx, cz]) => {
+                    rCtx.fillRect(toRX(cx - 1.3), toRY(cz + 0.45), 12, 5);
+                });
+
+                // Cône de balayage Tourelle
+                if (turretHead) {
+                    const tx = toRX(0);
+                    const ty = toRY(11.0);
+                    // Angle radar : 0 = droite (+X), -PI/2 = haut (+Z), +PI/2 = bas (-Z)
+                    const yawOffsetFromNorth = turretHead.rotation.y - Math.PI;
+                    const radarAngle = Math.PI / 2 - yawOffsetFromNorth;
+                    rCtx.beginPath();
+                    rCtx.moveTo(tx, ty);
+                    rCtx.arc(tx, ty, 38, radarAngle - 0.24, radarAngle + 0.24);
+                    rCtx.closePath();
+                    rCtx.fillStyle = 'rgba(239, 68, 68, 0.28)';
+                    rCtx.fill();
+
+                    rCtx.fillStyle = '#ef4444';
+                    rCtx.beginPath();
+                    rCtx.arc(tx, ty, 3.5, 0, Math.PI * 2);
+                    rCtx.fill();
+                }
+
+                // Les 3 Relais Énergétiques
+                energyRelays.forEach(r => {
+                    const rx = toRX(r.group.position.x);
+                    const ry = toRY(r.group.position.z);
+                    rCtx.fillStyle = r.activated ? '#00e5ff' : '#ffb703';
+                    rCtx.beginPath();
+                    rCtx.arc(rx, ry, 3.5, 0, Math.PI * 2);
+                    rCtx.fill();
+                });
+
+                // Position & Direction du Joueur
+                const px = toRX(player.pos.x);
+                const py = toRY(player.pos.z);
+                rCtx.fillStyle = '#ffffff';
+                rCtx.beginPath();
+                rCtx.arc(px, py, 4, 0, Math.PI * 2);
+                rCtx.fill();
+                rCtx.strokeStyle = '#00e5ff';
+                rCtx.lineWidth = 1.5;
+                rCtx.stroke();
+            }
+
+            // 14. PROJECTION DES ETIQUETTES SPATIALES 3D -> 2D
+            function updateSpatialTags() {
+                if (currentRenderMode !== 'blockout' || workspaceMode !== 'level' || hudHidden) return;
+                const widthHalf = window.innerWidth / 2;
+                const heightHalf = window.innerHeight / 2;
+                const tempVec = new THREE.Vector3();
+
+                spatialTagsData.forEach(item => {
+                    if (!item.el) return;
+                    tempVec.copy(item.pos).project(camera);
+                    if (tempVec.z > 1) {
+                        item.el.style.display = 'none';
+                    } else {
+                        item.el.style.display = 'block';
+                        item.el.style.left = `${(tempVec.x * widthHalf) + widthHalf}px`;
+                        item.el.style.top = `${-(tempVec.y * heightHalf) + heightHalf}px`;
+                    }
+                });
+            }
+
+            // 15. EVENEMENTS SOURIS, TACTILE & CLAVIER
+            container.addEventListener('pointerdown', (e) => {
+                isDragging = true;
+                lastPointerX = e.clientX;
+                lastPointerY = e.clientY;
+            });
+
+            window.addEventListener('pointermove', (e) => {
+                if (!isDragging) return;
+                const dx = e.clientX - lastPointerX;
+                const dy = e.clientY - lastPointerY;
+                lastPointerX = e.clientX;
+                lastPointerY = e.clientY;
+
+                if (workspaceMode === 'level') {
+                    camYaw -= dx * 0.0055;
+                    camPitch = Math.max(-0.25, Math.min(1.15, camPitch + dy * 0.0045));
+                } else {
+                    studioYaw -= dx * 0.0065;
+                    studioPitch = Math.max(0.05, Math.min(1.25, studioPitch + dy * 0.0055));
+                }
+            });
+
+            window.addEventListener('pointerup', () => { isDragging = false; });
+
+            container.addEventListener('wheel', (e) => {
+                e.preventDefault();
+                if (workspaceMode === 'level') {
+                    camDist = Math.max(3.2, Math.min(14.0, camDist + e.deltaY * 0.005));
+                } else {
+                    studioDist = Math.max(2.6, Math.min(18.0, studioDist + e.deltaY * 0.006));
+                }
+            }, { passive: false });
+
+            window.addEventListener('keydown', (e) => {
+                keys[e.code] = true;
+                if (e.code === 'Space') { e.preventDefault(); triggerJump(); }
+                if (e.code === 'KeyC' || e.code === 'ControlLeft') { if (!e.repeat) toggleCrouch(); }
+                if (e.code === 'Digit1') setRenderMode('lit');
+                if (e.code === 'Digit2') setRenderMode('blockout');
+                if (e.code === 'Digit3') setRenderMode('clay');
+                if (e.code === 'Digit4') setRenderMode('wireframe');
+                if (e.code === 'Digit5') setRenderMode('uv');
+                if (e.code === 'KeyE') interactNearestRelay();
+                if (e.code === 'KeyI') switchWorkspace(workspaceMode === 'level' ? 'studio' : 'level');
+                if (e.code === 'KeyL') cycleLightingMood();
+                if (e.code === 'KeyT') toggleAutoTour();
+                if (e.code === 'KeyP') toggleTelemetryTrail();
+                if (e.code === 'KeyM') toggleAudio();
+                if (e.code === 'KeyH') toggleHud();
+            });
+
+            window.addEventListener('keyup', (e) => {
+                keys[e.code] = false;
+            });
+
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+
+            // Exposer les actions aux boutons HTML
+            window.switchWorkspace = switchWorkspace;
+            window.setRenderMode = setRenderMode;
+            window.setStudioPass = setStudioPass;
+            window.toggleTurntable = toggleTurntable;
+            window.toggleScaleRef = toggleScaleRef;
+            window.cycleLightingMood = cycleLightingMood;
+            window.toggleAutoTour = toggleAutoTour;
+            window.toggleTelemetryTrail = toggleTelemetryTrail;
+            window.toggleAudio = toggleAudio;
+            window.toggleHud = toggleHud;
+            window.teleportToZone = teleportToZone;
+            window.toggleCrouch = toggleCrouch;
+            window.triggerJump = triggerJump;
+            window.interactNearestRelay = interactNearestRelay;
+
+            // 16. INITIALISATION DE LA SCENE & BOUCLE D'ANIMATION 60 FPS
+            buildCitadelLevel();
+            buildVanguardCharacter(levelGroup, false);
+            buildLevelDesignAnnotations();
+            buildStudioEnvironment();
+
+            const clock = new THREE.Clock();
+
+            function animate() {
+                requestAnimationFrame(animate);
+                const dt = Math.min(clock.getDelta(), 0.05);
+                const elapsed = clock.getElapsedTime();
+
+                // Animations environnementales
+                if (monolithCore) {
+                    monolithCore.rotation.y = elapsed * 0.7;
+                    monolithCore.position.y = 6.8 + Math.sin(elapsed * 1.6) * 0.25;
+                }
+                if (monolithRings[0]) {
+                    monolithRings[0].rotation.x = elapsed * 0.6;
+                    monolithRings[0].rotation.y = elapsed * 0.4;
+                }
+                if (monolithRings[1]) {
+                    monolithRings[1].rotation.z = -elapsed * 0.5;
+                    monolithRings[1].rotation.x = elapsed * 0.35;
+                }
+                if (monolithBeam) {
+                    monolithBeam.material.opacity = 0.14 + Math.sin(elapsed * 2.5) * 0.05;
+                }
+
+                energyRelays.forEach((r, idx) => {
+                    r.crystal.rotation.y = elapsed * 1.4 + idx;
+                    r.crystal.position.y = 1.35 + Math.sin(elapsed * 2.2 + idx) * 0.08;
+                    r.ring.rotation.z = elapsed * 1.1;
+                });
+
+                if (workspaceMode === 'level') {
+                    updatePlayerAndTurret(dt, elapsed);
+                    updateSpatialTags();
+                    drawTacticalRadar();
+                } else {
+                    if (turntableAutoRotate && !isDragging) {
+                        studioYaw += dt * 0.45;
+                    }
+                    const sTarget = new THREE.Vector3(0, 1.5, 0);
+                    camera.position.set(
+                        Math.sin(studioYaw) * Math.cos(studioPitch) * studioDist,
+                        sTarget.y + Math.sin(studioPitch) * studioDist,
+                        Math.cos(studioYaw) * Math.cos(studioPitch) * studioDist
+                    );
+                    camera.lookAt(sTarget);
+                }
+
+                renderer.render(scene, camera);
+            }
+
+            animate();
+        }
+
+        // Lancement après chargement complet de la page
+        window.addEventListener('load', bootApp);
+    </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" onload="bootApp()" onerror="loadFallbackThree()"></script>
+</body>
+</html>
